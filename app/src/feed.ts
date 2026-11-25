@@ -480,7 +480,7 @@ const postMatchesSearchScope = (
           normalizeSearchText(value).includes(normalizedQuery)
      )
 
-const postMatchesSearch = (
+export const postMatchesSearch = (
      post: PublicFeedPost,
      search: FeedSearchState
 ): boolean => {
@@ -637,7 +637,7 @@ const scrollFeedListTargetIntoView = (
      }
 }
 
-const updateActiveTrackElements = (state: FeedPlayerState) => {
+export const updateActiveTrackElements = (state: FeedPlayerState) => {
      const activeTrackKey = getActiveTrackKey(state)
 
      document
@@ -831,21 +831,23 @@ const openCoverLightbox = (cover: HTMLElement) => {
      })
 }
 
-const bindDetailCoverLightbox = (cover: HTMLElement) => {
+const bindDetailCoverLightbox = (cover: HTMLElement, canOpen?: () => boolean) => {
      if (!cover.querySelector('.feed-cover-image')) return
+
+     const activate = () => {
+          if (!canOpen || canOpen()) openCoverLightbox(cover)
+     }
 
      cover.setAttribute('role', 'button')
      cover.setAttribute('tabindex', '0')
      cover.setAttribute('aria-label', 'Открыть обложку')
      cover.setAttribute('aria-expanded', 'false')
-     cover.addEventListener('click', () => {
-          openCoverLightbox(cover)
-     })
+     cover.addEventListener('click', activate)
      cover.addEventListener('keydown', (event) => {
           if (event.key !== 'Enter' && event.key !== ' ') return
 
           event.preventDefault()
-          openCoverLightbox(cover)
+          activate()
      })
 }
 
@@ -1278,10 +1280,12 @@ const createPostNavigation = (
      return navigation
 }
 
-const createPostDetail = (
+export const createPostDetail = (
      post: PublicFeedPost,
-     previousPost: PublicFeedPost | null,
-     nextPost: PublicFeedPost | null
+     options: {
+          neighbors?: { previous: PublicFeedPost | null; next: PublicFeedPost | null }
+          canOpenCover?: () => boolean
+     } = {}
 ): HTMLElement => {
      const layout = createElement('section', 'feed-detail-view')
      const article = createElement('article', 'feed-detail')
@@ -1302,7 +1306,7 @@ const createPostDetail = (
      const footer = createDetailFooter(post)
 
      cover.classList.add('feed-detail-cover')
-     bindDetailCoverLightbox(cover)
+     bindDetailCoverLightbox(cover, options.canOpenCover)
 
      artist.append(artistLink ?? artistName)
      main.append(artist, createDetailTrackList(post))
@@ -1310,7 +1314,10 @@ const createPostDetail = (
      if (footer) content.append(footer)
 
      article.append(cover, content)
-     layout.append(article, createPostNavigation(previousPost, nextPost))
+     layout.append(article)
+     if (options.neighbors) {
+          layout.append(createPostNavigation(options.neighbors.previous, options.neighbors.next))
+     }
 
      return layout
 }
@@ -1539,7 +1546,7 @@ const renderFeedPostRoute = async (route: { slug: string }) => {
           )
           const previousPost = index.posts[postIndex - 1] ?? null
           const nextPost = index.posts[postIndex + 1] ?? null
-          const detailView = createPostDetail(post, previousPost, nextPost)
+          const detailView = createPostDetail(post, { neighbors: { previous: previousPost, next: nextPost } })
 
           setFeedRootLinkHref(getFeedListPostHref(post.slug, postFeedPage ?? 1))
           document.title = `${getPostDocumentTitle(post)} | ${SITE_TITLE}`

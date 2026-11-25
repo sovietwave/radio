@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Советская Волна · Мокап ленты</title>
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/feed.css">
+  <style>
+    :root { color-scheme: dark; --top-navi-height: 64px; }
+    body { margin: 0; color: white; background: #111; font-family: 'Stereonic-M', Arial, sans-serif; }
+    .mockup-toolbar {
+      height: var(--top-navi-height);
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 max(12px, calc((100vw - 840px) / 2));
+      border-bottom: 1px solid #444;
+    }
+    .mockup-toolbar form { display: flex; gap: 6px; }
+    .mockup-toolbar input { width: min(200px, 38vw); }
+    .mockup-toolbar input, .mockup-toolbar button {
+      box-sizing: border-box;
+      font: inherit;
+      padding: 6px;
+    }
+    .mockup-toolbar a { color: inherit; }
+    #feed-view.mockup-feed {
+      bottom: 0;
+      padding-block: 0;
+      padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+      overflow-anchor: none;
+    }
+    .mockup-track { position: relative; }
+    .mockup-track .feed-detail-view {
+      --card-padding: 8px;
+      --card-width: min(100%, 840px);
+      min-height: 0;
+      padding: var(--card-padding) 0;
+      isolation: isolate;
+    }
+    .mockup-frame { position: absolute; inset: 0 0 auto; }
+    .mockup-frame .feed-detail-view {
+      --card-padding: 0px;
+      --card-width: 77.9%;
+      filter: brightness(calc(1 - .28 * var(--mockup-dim, 0)));
+      opacity: calc(1 - .32 * var(--mockup-dim, 0));
+    }
+    .mockup-frame [data-center-on-click] .feed-detail,
+    .mockup-frame [data-cover-action="center"] .feed-detail-cover.feed-cover.feed-cover-loaded,
+    .mockup-frame [data-cover-action="play"] .feed-detail-cover.feed-cover.feed-cover-loaded {
+      cursor: pointer;
+    }
+    .mockup-frame [data-cover-action="wait"] .feed-detail-cover.feed-cover.feed-cover-loaded {
+      cursor: default;
+    }
+    @media (hover: hover) {
+      .mockup-frame .feed-detail-cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url('/assets/sprites/play.svg') no-repeat center / 50px 50px;
+        filter: drop-shadow(0 0 3px rgb(255 222 128 / 70%));
+        opacity: 0;
+        pointer-events: none;
+      }
+      .mockup-frame [data-cover-action="play"]:not([inert]) .feed-detail-cover.feed-cover-loaded:hover::after {
+        opacity: 1;
+      }
+      .mockup-track .feed-detail-view::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--card-padding) 0;
+        width: var(--card-width);
+        margin-inline: auto;
+        border-radius: 4px;
+        box-shadow: 0 0 28px 5px rgb(255 255 255 / 14%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .mockup-frame .feed-detail-view[data-center-on-click]:has(> .feed-detail:hover)::before,
+      .mockup-frame:has(> .mockup-peek:hover) .feed-detail-view::before {
+        opacity: 1;
+      }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .mockup-frame .feed-detail-cover::after { transition: opacity 200ms ease; }
+      .mockup-track .feed-detail-view::before { transition: opacity 150ms ease; }
+    }
+    .mockup-frame .feed-detail {
+      width: var(--card-width);
+      min-height: var(--mockup-card-height);
+    }
+    .mockup-frame .feed-detail-cover.feed-cover {
+      width: 100%;
+      max-height: none;
+    }
+    @media (min-width: 801px) and (min-height: 501px) {
+      .mockup-frame .feed-detail-view {
+        --cover-ratio: var(--mockup-cover-ratio, 1);
+        /* Give panoramic covers more room without changing the rhythm of ordinary posts. */
+        --panorama: clamp(0, calc((var(--cover-ratio) - 1.7) / .5), 1);
+        --card-padding: calc(24px * var(--panorama));
+        --width-limit: calc(64.6% + 14% * var(--panorama));
+        /* Give narrow covers more area without cropping or changing their proportions. */
+        --portrait-boost: clamp(1, pow(var(--cover-ratio), -.65), 1.3);
+        --card-width: clamp(min(24.7rem, var(--width-limit)), calc(2 * var(--mockup-card-height) * var(--cover-ratio) * var(--portrait-boost)), var(--width-limit));
+        width: 100%;
+      }
+      .mockup-frame .feed-detail {
+        /* Each half is one cover wide. If the width is capped, the card gets shorter. */
+        min-height: 0;
+        aspect-ratio: calc(2 * var(--cover-ratio));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .mockup-frame .feed-detail-cover.feed-cover {
+        aspect-ratio: auto;
+      }
+      .mockup-frame .feed-detail-content {
+        min-height: 0;
+        overflow-y: auto;
+      }
+      .mockup-frame .feed-detail-content > * { flex-shrink: 0; }
+    }
+    .mockup-measure { visibility: hidden; }
+    .mockup-peek {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .mockup-message { text-align: center; margin: 24px 0; }
+  </style>
+</head>
+<body>
+  <div class="mockup-toolbar">
+    <a href="#">Лента</a>
+    <form role="search">
+      <input type="search" aria-label="Поиск постов" placeholder="Артист, трек, стиль, город">
+      <button>Найти</button>
+    </form>
+  </div>
+  <main id="feed-view" class="mockup-feed">
+    <div class="mockup-track" aria-label="Посты">
+      <p class="mockup-message" role="status">Загружаем публикации…</p>
+    </div>
+  </main>
+  <script type="module" src="/src/postFeedMockup.ts"></script>
+</body>
+</html>
