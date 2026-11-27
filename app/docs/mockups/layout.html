@@ -3,11 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Советская Волна — раскладка нижней панели</title>
-    <link rel="stylesheet" href="player.css">
-    <link rel="stylesheet" href="layout.css">
-    <script src="player.js" defer></script>
-    <script src="layout.js" defer></script>
+    <title>Советская Волна — дизайн-стенд</title>
 </head>
-<body data-air="layout" data-section="radio"></body>
+<body>
+    <p>Раскладка теперь на общем дизайн-стенде. Запустите <code>npm start</code> в каталоге <code>app</code> и откройте <a href="http://localhost:8080/post-feed-mockup.html#radio">дизайн-стенд</a>.</p>
+    <script>
+        if (location.protocol !== 'file:') {
+            location.replace(`/post-feed-mockup.html${location.search}${location.hash || '#radio'}`)
+        }
+    </script>
+</body>
 </html>

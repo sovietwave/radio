@@ -1,5 +1,6 @@
-// Shared, offline-only fixture for the two layouts. No application code or audio.
-const sprites = '../../public/assets/sprites/'
+// The standalone air variants use fixtures; the server-backed stand supplies its feed.
+const feedContent = document.getElementById('feed-content')?.content
+const sprites = feedContent ? '/assets/sprites/' : '../../public/assets/sprites/'
 const icon = (name) => `<img src="${sprites}${name}.svg" alt="">`
 const button = (id, label, image) =>
     `<button id="${id}" type="button" class="icon-button" aria-label="${label}">${icon(image)}</button>`
@@ -18,7 +19,7 @@ const radioActions = `
     </div>`
 const airInBar = document.body.dataset.air !== 'screen'
 
-document.body.innerHTML = `
+document.body.insertAdjacentHTML('afterbegin', `
     <div class="frame" aria-hidden="true"></div>
     <main>
         <section class="radio" id="radio" aria-label="Радио">
@@ -38,7 +39,8 @@ document.body.innerHTML = `
                 </ol>
             </aside>
         </section>
-        <section class="content" id="feed" aria-label="Лента" hidden>
+        <section ${feedContent ? '' : 'class="content"'} id="feed" aria-label="Лента" hidden>
+            ${feedContent ? '' : `
             <div class="feed-column">
                 <form id="search" role="search">
                     <input type="search" name="query" aria-label="Поиск по ленте" placeholder="Поиск">
@@ -64,7 +66,7 @@ document.body.innerHTML = `
                         </article>`).join('')}
                     <p id="no-results" hidden>Ничего не найдено</p>
                 </div>
-            </div>
+            </div>`}
         </section>
         <section class="content about" id="about" hidden><h1>О нас</h1></section>
     </main>
@@ -99,14 +101,16 @@ document.body.innerHTML = `
             </div>
         </div>
         <button id="logo" type="button" aria-label="Скрыть интерфейс" aria-expanded="true" aria-controls="bar">${icon('logo')}</button>
-    </footer>`
+    </footer>`)
 
 const byId = (id) => document.getElementById(id)
+if (feedContent) byId('feed').append(feedContent)
 const root = document.body
 const links = [...document.querySelectorAll('.sections a')]
 const trackRows = [...document.querySelectorAll('[data-track]')]
 const panels = ['radio', 'feed', 'about']
 const feed = { index: 0, time: 0 }
+let liveFeed
 let source = 'radio'
 let playing = true
 let section
@@ -126,14 +130,14 @@ const showAirList = (show) => {
 }
 
 const renderSection = () => {
-    const hash = location.hash.slice(1)
-    const next = panels.includes(hash) ? hash : 'radio'
+    const hash = location.hash.slice(1).split('?')[0]
+    const next = panels.includes(hash) ? hash : root.dataset.defaultSection || 'radio'
     if (section === next) return
-    if (section === 'feed') feedScroll = byId('feed').scrollTop
+    if (!feedContent && section === 'feed') feedScroll = byId('feed').scrollTop
     section = next
     root.dataset.section = section
     for (const id of panels) byId(id).hidden = id !== section
-    if (section === 'feed') byId('feed').scrollTop = feedScroll
+    if (!feedContent && section === 'feed') byId('feed').scrollTop = feedScroll
     if (section !== 'radio') showAirList(false)
     if (airInBar) byId('air-actions')?.toggleAttribute('hidden', section !== 'radio')
     byId('background').hidden = section !== 'radio'
@@ -145,22 +149,28 @@ const renderSection = () => {
 }
 
 const formatTime = (seconds) =>
-    `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, '0')}`
 
-const renderProgress = () => {
-    const { duration } = tracks[feed.index]
-    byId('progress').max = duration
-    byId('progress').value = feed.time
-    byId('track-time').textContent = `${formatTime(feed.time)} / ${formatTime(duration)}`
+const renderProgress = (time, duration) => {
+    byId('progress').max = duration ?? 0
+    byId('progress').value = time
+    byId('track-time').textContent = duration === null
+        ? '— / —'
+        : `${formatTime(time)} / ${formatTime(duration)}`
 }
 
 const renderPlayer = () => {
     const isFeed = source === 'feed'
-    const { artist, title } = isFeed ? tracks[feed.index] : radio
+    const state = isFeed && liveFeed?.getState()
+    const { artist, title } = !isFeed ? radio : state
+        ? { artist: state.track?.artist || state.post?.artist || '', title: state.track?.title || state.post?.title || 'Выберите трек' }
+        : tracks[feed.index]
     byId('artist').textContent = artist
     byId('track-title').textContent = title
-    byId('previous').hidden = byId('next').hidden = byId('progress-row').hidden = !isFeed
-    changeIcon('play', playing ? 'Пауза' : 'Воспроизвести', playing ? 'pause' : 'play')
+    if (!feedContent) byId('previous').hidden = byId('next').hidden = byId('progress-row').hidden = !isFeed
+    const active = state ? state.status === 'playing' : playing
+    byId('play').disabled = state?.status === 'loading'
+    changeIcon('play', active ? 'Пауза' : 'Воспроизвести', active ? 'pause' : 'play')
     const radioPlaying = !isFeed && playing
     changeIcon('radio-play', radioPlaying ? 'Пауза радио' : 'Слушать радио', radioPlaying ? 'pause' : 'play')
     for (const row of trackRows) {
@@ -168,8 +178,25 @@ const renderPlayer = () => {
         row.setAttribute('aria-pressed', String(active))
         row.firstElementChild.src = `${sprites}${active && playing ? 'pause' : 'play'}.svg`
     }
-    renderProgress()
+    renderProgress(state ? state.currentTime : feed.time, isFeed ? (state ? state.duration : tracks[feed.index].duration) : null)
     window.dispatchEvent(new Event('mockup:player'))
+}
+
+const changeSource = (next) => {
+    source = next
+    if (liveFeed) {
+        if (source === 'radio') liveFeed.stop()
+        else liveFeed.selectDefault()
+    }
+    renderPlayer()
+}
+
+const connectFeedPlayer = (player) => {
+    liveFeed = player
+    window.addEventListener('feed-player:state-change', (event) => {
+        if (event.detail.track) source = 'feed'
+        renderPlayer()
+    })
 }
 
 const playFeed = (index) => {
@@ -181,29 +208,39 @@ const playFeed = (index) => {
 }
 
 const skip = (offset) => playFeed((feed.index + offset + tracks.length) % tracks.length)
-byId('previous').onclick = () => skip(-1)
-byId('next').onclick = () => skip(1)
+byId('previous').onclick = () => liveFeed ? liveFeed.previous() : skip(-1)
+byId('next').onclick = () => liveFeed ? liveFeed.next() : skip(1)
 byId('play').onclick = () => {
+    if (source === 'feed' && liveFeed) {
+        liveFeed.toggle()
+        return
+    }
     playing = !playing
     renderPlayer()
 }
 byId('radio-play').onclick = () => {
     playing = source !== 'radio' || !playing
-    source = 'radio'
-    renderPlayer()
+    changeSource('radio')
 }
 byId('progress').oninput = (event) => {
-    feed.time = Number(event.target.value)
-    renderProgress()
+    const position = Number(event.target.value)
+    if (liveFeed) liveFeed.seek(position)
+    else {
+        feed.time = position
+        renderProgress(feed.time, tracks[feed.index].duration)
+    }
 }
 for (const row of trackRows) row.onclick = () => playFeed(Number(row.dataset.track))
-setInterval(() => {
-    if (source !== 'feed' || !playing) return
-    if (++feed.time >= tracks[feed.index].duration) skip(1)
-    else renderProgress()
-}, 1000)
+if (!feedContent) {
+    setInterval(() => {
+        if (source !== 'feed' || !playing) return
+        if (++feed.time >= tracks[feed.index].duration) skip(1)
+        else renderProgress(feed.time, tracks[feed.index].duration)
+    }, 1000)
+}
 
-byId('search').onsubmit = (event) => {
+const offlineSearch = byId('search')
+if (offlineSearch) offlineSearch.onsubmit = (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const query = form.get('query').trim().toLowerCase()
@@ -225,6 +262,7 @@ const setVolume = (value) => {
     if (volume > 0) unmutedVolume = volume
     byId('volume').value = volume
     changeIcon('mute', volume ? 'Выключить звук' : 'Включить звук', volume ? 'icons/volume' : 'icons/mute')
+    if (liveFeed) window.dispatchEvent(new CustomEvent('swr:volume-change', { detail: { volume: volume / 100 } }))
 }
 byId('volume').oninput = (event) => setVolume(Number(event.target.value))
 byId('mute').onclick = () => setVolume(volume ? 0 : unmutedVolume)

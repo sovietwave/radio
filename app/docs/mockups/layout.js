@@ -1,3 +1,8 @@
+import { initPostFeedMockup } from '../../src/postFeedMockup'
+
+const postFeed = initPostFeedMockup(() => volume / 100)
+connectFeedPlayer(postFeed)
+
 // Move the controls from the playback mockup into independent layout items.
 const dock = document.querySelector('.dock')
 const toolbar = document.createElement('div')
@@ -342,27 +347,24 @@ const syncSection = () => {
     setPickerOpen(false)
     byId('air-toggle').hidden = section !== 'radio'
     dock.querySelector('.listeners').hidden = section !== 'radio'
+    for (const id of ['previous', 'next', 'progress-row']) byId(id).hidden = section !== 'feed'
     // Keep the shared camera slot, but do not add backgrounds to the other sections.
     byId('background').hidden = false
     byId('background').disabled = section !== 'radio'
     syncSource()
+    positionItems()
 }
 const syncSource = () => {
     byId('layout-source').value = source
-    const feedSection = section === 'feed'
-    const canSeek = source === 'feed'
-    for (const id of ['previous', 'next', 'progress-row']) byId(id).hidden = !feedSection
-    for (const id of ['previous', 'next', 'progress']) byId(id).disabled = !canSeek
-    byId('track-time').textContent = canSeek
-        ? `${formatTime(feed.time)} / ${formatTime(tracks[feed.index].duration)}`
-        : '— / —'
-    positionItems()
+    const { track, duration, status } = postFeed.getState()
+    const hasTrack = source === 'feed' && track !== null
+    for (const id of ['previous', 'next']) byId(id).disabled = !hasTrack
+    byId('progress').disabled = !hasTrack || !duration || status === 'loading' || status === 'error'
 }
 byId('layout-section').onchange = (event) => { location.hash = event.target.value }
 byId('layout-source').onchange = (event) => {
-    source = event.target.value
     playing = true
-    renderPlayer()
+    changeSource(event.target.value)
 }
 window.addEventListener('mockup:section', syncSection)
 window.addEventListener('mockup:player', syncSource)

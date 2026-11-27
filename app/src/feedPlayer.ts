@@ -25,6 +25,8 @@ let feedAudio: HTMLAudioElement | null = null
 let isInitialized = false
 let activeRequestId = 0
 let activeAudioUrl = ''
+let getVolume = radioGetVolume
+let onAdjacentTrack: ((direction: FeedPlayerAdjacentTrackDirection) => void) | undefined
 
 let state: FeedPlayerState = {
      status: 'idle',
@@ -294,7 +296,7 @@ export const feedPlayerPlayTrack = (
                     post,
                     track
                )}`
-               setAudioVolume(radioGetVolume())
+               setAudioVolume(getVolume())
 
                void feedAudio.play().catch(() => {
                     setStateForRequest(requestId, {
@@ -332,7 +334,7 @@ export const feedPlayerToggle = () => {
      }
 
      radioStopPlayback()
-     setAudioVolume(radioGetVolume())
+     setAudioVolume(getVolume())
 
      void feedAudio.play().catch(() => {
           setState({
@@ -344,6 +346,10 @@ export const feedPlayerToggle = () => {
 
 const requestAdjacentTrack = (direction: FeedPlayerAdjacentTrackDirection) => {
      if (!state.post) return
+     if (onAdjacentTrack) {
+          onAdjacentTrack(direction)
+          return
+     }
 
      window.dispatchEvent(
           new CustomEvent(adjacentTrackRequestEventName, {
@@ -422,6 +428,12 @@ const requestActivePostOpen = () => {
      )
 }
 
+export const feedPlayerSeek = (value: number) => {
+     if (!feedAudio || !Number.isFinite(value)) return
+     feedAudio.currentTime = value
+     setState({ currentTime: value })
+}
+
 const bindDomControls = () => {
      getElement<HTMLButtonElement>('feed-player-prev')?.addEventListener(
           'click',
@@ -443,12 +455,7 @@ const bindDomControls = () => {
      getElement<HTMLInputElement>('feed-player-progress')?.addEventListener(
           'input',
           (event) => {
-               if (!feedAudio) return
-               const value = Number((event.target as HTMLInputElement).value)
-               if (!Number.isFinite(value)) return
-
-               feedAudio.currentTime = value
-               setState({ currentTime: value })
+               feedPlayerSeek(Number((event.target as HTMLInputElement).value))
           }
      )
 }
@@ -498,14 +505,19 @@ const bindAudioEvents = () => {
      })
 }
 
-export const feedPlayerInit = () => {
+export const feedPlayerInit = (options: {
+     getVolume?: () => number
+     onAdjacentTrack?: (direction: FeedPlayerAdjacentTrackDirection) => void
+} = {}) => {
      if (isInitialized) return
 
+     getVolume = options.getVolume ?? radioGetVolume
+     onAdjacentTrack = options.onAdjacentTrack
      feedAudio = document.createElement('audio')
      feedAudio.preload = 'metadata'
      feedAudio.setAttribute('playsinline', 'true')
      feedAudio.setAttribute('webkit-playsinline', 'true')
-     setAudioVolume(radioGetVolume())
+     setAudioVolume(getVolume())
 
      bindAudioEvents()
      bindDomControls()

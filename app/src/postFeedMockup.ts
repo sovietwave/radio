@@ -1,15 +1,21 @@
 import { createPostDetail, postMatchesSearch, updateActiveTrackElements } from './feed'
 import { loadPublicFeedIndex } from './feedData'
-import { feedPlayerGetState, feedPlayerInit, feedPlayerPlayTrack } from './feedPlayer'
+import {
+     feedPlayerGetState, feedPlayerInit, feedPlayerNext, feedPlayerPlayTrack,
+     feedPlayerPrev, feedPlayerSeek, feedPlayerSelectTrack, feedPlayerStop, feedPlayerToggle,
+     type FeedPlayerAdjacentTrackDirection,
+} from './feedPlayer'
 import type { PublicFeedPost } from './feedTypes'
 import type { FeedSearchScope } from './router'
 
 const feed = document.querySelector<HTMLElement>('.mockup-feed')!
 const track = document.querySelector<HTMLElement>('.mockup-track')!
-const form = document.querySelector<HTMLFormElement>('form')!
+const form = document.querySelector<HTMLFormElement>('.mockup-toolbar form')!
 const input = form.querySelector<HTMLInputElement>('input')!
+const playbackError = document.getElementById('mockup-playback-error')!
 const scopes: FeedSearchScope[] = ['q', 'artist', 'music', 'tag', 'city']
 const gap = 120
+const feedHash = (params: string) => params ? `#feed?${params}` : '#feed'
 
 interface Slot {
      top: number
@@ -26,6 +32,7 @@ let cardHeight = 0
 let active = 0
 let single = false
 let raf = 0
+let openedRoute: string | undefined
 const mounted = new Map<number, { frame: HTMLElement; detail: HTMLElement; button: HTMLButtonElement }>()
 
 function postCenter(index: number) {
@@ -83,7 +90,7 @@ function createDetail(post: PublicFeedPost, index?: number) {
      // Keep the existing search links in the prototype instead of leaving for the live feed.
      for (const link of detail.querySelectorAll<HTMLAnchorElement>('a.feed-metadata-link')) {
           const search = new URL(link.href).search
-          link.href = search ? `#${search.slice(1)}` : '#'
+          link.href = feedHash(search.slice(1))
           link.addEventListener('click', (event) => event.stopImmediatePropagation(), { capture: true })
      }
      return detail
@@ -105,7 +112,7 @@ function setPositions() {
 // Cover sizes can settle after loading. Adjust only the affected slots and keep
 // the active post anchored, so late covers above it don't move the reading position.
 const coverResize = new ResizeObserver(() => {
-     if (single || !slots.length) return
+     if (!feed.clientHeight || single || !slots.length) return
      const oldStart = slots[active].start
      let changed = false
      for (const [index, { detail }] of mounted) {
@@ -121,7 +128,7 @@ const coverResize = new ResizeObserver(() => {
 })
 
 function measure(preserve = false) {
-     if (single || !posts.length) return
+     if (!feed.clientHeight || single || !posts.length) return
      const offset = preserve ? feed.scrollTop - (slots[active]?.start ?? 0) : 0
      viewport = feed.clientHeight
      cardHeight = Math.round(viewport * .437)
@@ -142,7 +149,7 @@ function measure(preserve = false) {
 }
 
 function draw() {
-     if (single || !slots.length) return
+     if (!feed.clientHeight || single || !slots.length) return
      const scroll = feed.scrollTop
      const i = Math.max(0, slots.findLastIndex(({ start }) => start <= scroll))
      const next = slots[i + 1]
@@ -205,7 +212,13 @@ function showMessage(text: string) {
 }
 
 function openRoute() {
-     const params = new URLSearchParams(location.hash.slice(1))
+     if (document.body.dataset.section !== 'feed') return
+     const hash = location.hash.slice(1)
+     // Old links to the standalone feed stored search and post parameters directly in the hash.
+     const route = hash.startsWith('feed?') ? hash.slice(5) : hash.includes('=') ? hash : ''
+     if (route === openedRoute) return
+     openedRoute = route
+     const params = new URLSearchParams(route)
      const slug = params.get('post')
      const scope = scopes.find((key) => params.has(key)) ?? 'q'
      const query = params.get(scope) ?? ''
@@ -221,6 +234,7 @@ function openRoute() {
      feed.scrollTop = 0
      if (single) {
           const post = allPosts.find((item) => item.slug === slug)
+          posts = post ? [post] : []
           if (!post) return showMessage('Пост не найден')
           track.append(createDetail(post))
           updateActiveTrackElements(feedPlayerGetState())
@@ -234,7 +248,7 @@ function openRoute() {
 form.addEventListener('submit', (event) => {
      event.preventDefault()
      const query = input.value.trim()
-     location.hash = query ? new URLSearchParams({ q: query }).toString() : ''
+     location.hash = feedHash(new URLSearchParams(query ? { q: query } : {}).toString())
 })
 feed.addEventListener('scroll', () => {
      if (raf) return
@@ -243,13 +257,59 @@ feed.addEventListener('scroll', () => {
           draw()
      })
 }, { passive: true })
-window.addEventListener('feed-player:state-change', draw)
-window.addEventListener('resize', () => measure(true))
+window.addEventListener('feed-player:state-change', () => {
+     const { error } = feedPlayerGetState()
+     playbackError.textContent = error ?? ''
+     playbackError.hidden = !error
+     draw()
+})
+// The layout editor, dock and search row can resize the viewport without a window resize.
+new ResizeObserver(() => measure(true)).observe(feed)
 
-loadPublicFeedIndex().then(({ posts: index }) => {
-     allPosts = index
-     feedPlayerInit()
-     window.addEventListener('hashchange', openRoute)
-     openRoute()
-     void document.fonts.ready.then(() => measure(true))
-}).catch(() => showMessage('Не удалось загрузить публикации'))
+const playAdjacentPost = (direction: FeedPlayerAdjacentTrackDirection) => {
+     const { post } = feedPlayerGetState()
+     if (!post) return
+     const useVisiblePosts = !single && posts.includes(post)
+     const queue = useVisiblePosts ? posts : allPosts
+     const current = queue.indexOf(post)
+     if (current < 0) return
+     const step = direction === 'next' ? 1 : -1
+     for (let offset = 1; offset <= queue.length; offset++) {
+          const index = (current + step * offset + queue.length) % queue.length
+          const candidate = queue[index]
+          const track = direction === 'next' ? candidate.tracks[0] : candidate.tracks.at(-1)
+          if (!track) continue
+          feedPlayerPlayTrack(candidate, track.id)
+          if (document.body.dataset.section === 'feed') {
+               if (single) location.hash = feedHash(new URLSearchParams({ post: candidate.slug }).toString())
+               else if (useVisiblePosts && slots[index] && feed.clientHeight) centerPost(index)
+          }
+          return
+     }
+}
+
+const selectDefault = () => {
+     if (feedPlayerGetState().track) return true
+     const post = posts.find((item) => item.tracks.length) ?? allPosts.find((item) => item.tracks.length)
+     return post ? feedPlayerSelectTrack(post, post.tracks[0].id) : false
+}
+
+export function initPostFeedMockup(getVolume: () => number) {
+     feedPlayerInit({ getVolume, onAdjacentTrack: playAdjacentPost })
+     loadPublicFeedIndex().then(({ posts: index }) => {
+          allPosts = index
+          window.addEventListener('hashchange', openRoute)
+          openRoute()
+          void document.fonts.ready.then(() => measure(true))
+     }).catch(() => showMessage('Не удалось загрузить публикации'))
+
+     return {
+          getState: feedPlayerGetState,
+          stop: feedPlayerStop,
+          previous: feedPlayerPrev,
+          next: feedPlayerNext,
+          seek: feedPlayerSeek,
+          selectDefault,
+          toggle: () => { if (selectDefault()) feedPlayerToggle() },
+     }
+}

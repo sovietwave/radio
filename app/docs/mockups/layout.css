@@ -71,20 +71,6 @@ body[data-air="layout"] {
 [data-tabs="logo-above-dock"][data-logo-contrast="soft-rise"] .dock-contour path:not(.soft-rise-curve) { display: none; }
 [data-tabs="logo-above-dock"][data-logo-contrast="soft-rise"] .soft-rise-curve { display: inline; }
 
-[data-air="layout"] #search {
-    position: fixed;
-    top: calc(var(--editor) + 20px);
-    right: 24px;
-    z-index: 2;
-    width: min(340px, calc(100% - 48px), max(220px, 19vw));
-    margin: 0;
-}
-[data-air="layout"] #search :is(input, select) { padding-inline: 6px; }
-
-@media (max-width: 1550px) {
-    [data-air="layout"] #feed { padding-top: 78px; }
-}
-
 .layout-toolbar {
     position: fixed;
     inset: 0 0 auto;

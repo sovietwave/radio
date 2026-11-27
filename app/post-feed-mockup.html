@@ -3,32 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Советская Волна · Мокап ленты</title>
+  <title>Советская Волна · Дизайн-стенд</title>
+  <link rel="stylesheet" href="/docs/mockups/player.css">
+  <link rel="stylesheet" href="/docs/mockups/layout.css">
   <link rel="stylesheet" href="/styles/fonts.css">
   <link rel="stylesheet" href="/styles/feed.css">
   <style>
-    :root { color-scheme: dark; --top-navi-height: 64px; }
-    body { margin: 0; color: white; background: #111; font-family: 'Stereonic-M', Arial, sans-serif; }
+    #feed {
+      position: fixed;
+      inset: var(--editor) 0 var(--dock);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      color: white;
+      background: #111;
+      font-family: 'Stereonic-M', Arial, sans-serif;
+    }
+    .collapsed #feed { bottom: 0; }
     .mockup-toolbar {
-      height: var(--top-navi-height);
-      box-sizing: border-box;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
-      padding: 0 max(12px, calc((100vw - 840px) / 2));
+      padding: 8px max(12px, calc((100vw - 840px) / 2));
       border-bottom: 1px solid #444;
     }
     .mockup-toolbar form { display: flex; gap: 6px; }
-    .mockup-toolbar input { width: min(200px, 38vw); }
+    .mockup-toolbar input { width: min(230px, 56vw); }
     .mockup-toolbar input, .mockup-toolbar button {
-      box-sizing: border-box;
       font: inherit;
       padding: 6px;
     }
-    .mockup-toolbar a { color: inherit; }
+    .mockup-toolbar button { border: 1px solid #ffffff32; }
+    .mockup-toolbar [role="status"] { margin: 0; color: #ffc4a1; flex-basis: 100%; }
     #feed-view.mockup-feed {
-      bottom: 0;
+      position: static;
+      z-index: auto;
       padding-block: 0;
       padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
       overflow-anchor: none;
@@ -137,20 +148,25 @@
     }
     .mockup-message { text-align: center; margin: 24px 0; }
   </style>
+  <script src="/docs/mockups/player.js" defer></script>
+  <script type="module" src="/docs/mockups/layout.js"></script>
 </head>
-<body>
-  <div class="mockup-toolbar">
-    <a href="#">Лента</a>
-    <form role="search">
-      <input type="search" aria-label="Поиск постов" placeholder="Артист, трек, стиль, город">
-      <button>Найти</button>
-    </form>
-  </div>
-  <main id="feed-view" class="mockup-feed">
-    <div class="mockup-track" aria-label="Посты">
-      <p class="mockup-message" role="status">Загружаем публикации…</p>
+<body data-air="layout" data-section="radio" data-default-section="feed">
+  <template id="feed-content">
+    <div class="mockup-toolbar">
+      <a href="#feed">Лента</a>
+      <form role="search">
+        <input type="search" aria-label="Поиск постов" placeholder="Артист, трек, стиль, город">
+        <button>Найти</button>
+      </form>
+      <p role="status" id="mockup-playback-error" hidden></p>
     </div>
-  </main>
-  <script type="module" src="/src/postFeedMockup.ts"></script>
+    <div id="feed-view" class="mockup-feed">
+      <div class="mockup-track" aria-label="Посты">
+        <p class="mockup-message" role="status">Загружаем публикации…</p>
+      </div>
+    </div>
+  </template>
+  <noscript>Для дизайн-стенда нужен JavaScript.</noscript>
 </body>
 </html>
