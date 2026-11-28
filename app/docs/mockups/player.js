@@ -12,6 +12,12 @@ const tracks = [
     { artist: 'Привет', title: 'Нормально', city: 'Москва', date: '01.04.2026', tags: ['sovietwave', 'indiepop'], duration: 141 },
 ]
 const radio = { artist: 'Past Day', title: 'Осенний день', city: 'Санкт-Петербург' }
+const airHistory = [
+    ['18:42', radio.artist, radio.title],
+    ['18:39', 'Наукоград', 'Глубина'],
+    ['18:34', 'ЛУЧ', 'Звёздный странник'],
+    ['18:31', tracks[0].artist, tracks[0].title],
+]
 const radioActions = `
     <div class="air-actions" id="air-actions">
         <button id="air-toggle" type="button" aria-label="Эфир" aria-expanded="false" aria-controls="air-list">${icon('icons/air')}${feedContent ? '' : '<span>Эфир</span>'}</button>
@@ -30,12 +36,18 @@ document.body.insertAdjacentHTML('afterbegin', `
                 <div class="radio-city">${radio.city}</div>
                 ${airInBar ? '' : radioActions}
             </div>
-            <aside id="air-list" class="air-list" aria-label="История эфира" hidden>
+            <aside id="air-list" class="${feedContent ? 'air-panel' : 'air-list'}" aria-label="История эфира" hidden>
+                ${feedContent ? `
+                    <header class="air-panel-header">
+                        <h2>Дневной эфир</h2>
+                        <div>7:00 — 19:00 МСК</div>
+                        <div>#chillwave #dreamwave #sovietwave</div>
+                    </header>` : ''}
                 <ol>
-                    <li><time>18:42</time> Past Day — Осенний день</li>
-                    <li><time>18:39</time> Наукоград — Глубина</li>
-                    <li><time>18:34</time> ЛУЧ — Звёздный странник</li>
-                    <li><time>18:31</time> LILII — Рассветы</li>
+                    ${airHistory.map(([time, artist, title]) => `
+                        <li><time>${time}</time> ${feedContent
+                            ? `<div>${artist}<span class="air-panel-track">${title}</span></div>`
+                            : `${artist} — ${title}`}</li>`).join('')}
                 </ol>
             </aside>
         </section>

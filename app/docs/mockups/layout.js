@@ -330,6 +330,7 @@ if ([...tabsControl.options].some(({ value }) => value === requestedTabs)) {
 const syncTabs = () => {
     root.dataset.tabs = tabsControl.value
     root.toggleAttribute('data-instrument-panel', usesInstrumentPanel())
+    for (const link of links) link.classList.toggle('top-navi-section-link', threeZones())
     byId('logo-contrast-control').hidden = !logoAboveDock()
     syncHeight()
 }

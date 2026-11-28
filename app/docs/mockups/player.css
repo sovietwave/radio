@@ -79,7 +79,7 @@ input[type="range"] { min-width: 0; margin: 0; accent-color: var(--accent); curs
     box-shadow: 0 0 12px #0004;
 }
 
-.sections a {
+.sections a:where(:not(.top-navi-section-link)) {
     display: grid;
     place-items: center;
     height: calc(var(--menu) - 1px);
@@ -89,8 +89,8 @@ input[type="range"] { min-width: 0; margin: 0; accent-color: var(--accent); curs
     text-transform: uppercase;
     color: var(--muted);
 }
-.sections a:hover { color: var(--ink); }
-.sections a[aria-current] { color: #fff; background: #494331; box-shadow: inset 0 -2px var(--accent); }
+.sections a:where(:not(.top-navi-section-link)):hover { color: var(--ink); }
+.sections a:where(:not(.top-navi-section-link))[aria-current] { color: #fff; background: #494331; box-shadow: inset 0 -2px var(--accent); }
 
 #logo {
     display: grid;
