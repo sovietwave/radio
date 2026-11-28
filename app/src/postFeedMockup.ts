@@ -10,7 +10,7 @@ import type { FeedSearchScope } from './router'
 
 const feed = document.querySelector<HTMLElement>('.mockup-feed')!
 const track = document.querySelector<HTMLElement>('.mockup-track')!
-const form = document.querySelector<HTMLFormElement>('.mockup-toolbar form')!
+const form = document.querySelector<HTMLFormElement>('#mockup-search')!
 const input = form.querySelector<HTMLInputElement>('input')!
 const playbackError = document.getElementById('mockup-playback-error')!
 const scopes: FeedSearchScope[] = ['q', 'artist', 'music', 'tag', 'city']
@@ -263,7 +263,7 @@ window.addEventListener('feed-player:state-change', () => {
      playbackError.hidden = !error
      draw()
 })
-// The layout editor, dock and search row can resize the viewport without a window resize.
+// The dock or playback error can resize the feed without a window resize.
 new ResizeObserver(() => measure(true)).observe(feed)
 
 const playAdjacentPost = (direction: FeedPlayerAdjacentTrackDirection) => {

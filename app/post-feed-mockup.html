@@ -19,26 +19,10 @@
       font-family: 'Stereonic-M', Arial, sans-serif;
     }
     .collapsed #feed { bottom: 0; }
-    .mockup-toolbar {
-      min-height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 8px max(12px, calc((100vw - 840px) / 2));
-      border-bottom: 1px solid #444;
-    }
-    .mockup-toolbar form { display: flex; gap: 6px; }
-    .mockup-toolbar input { width: min(230px, 56vw); }
-    .mockup-toolbar input, .mockup-toolbar button {
-      font: inherit;
-      padding: 6px;
-    }
-    .mockup-toolbar button { border: 1px solid #ffffff32; }
-    .mockup-toolbar [role="status"] { margin: 0; color: #ffc4a1; flex-basis: 100%; }
+    #mockup-playback-error { margin: 0; padding: 8px 14px; color: #ffc4a1; }
     #feed-view.mockup-feed {
       position: static;
+      grid-row: 2;
       z-index: auto;
       padding-block: 0;
       padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
@@ -153,14 +137,11 @@
 </head>
 <body data-air="layout" data-section="radio" data-default-section="feed">
   <template id="feed-content">
-    <div class="mockup-toolbar">
-      <a href="#feed">Лента</a>
-      <form role="search">
-        <input type="search" aria-label="Поиск постов" placeholder="Артист, трек, стиль, город">
-        <button>Найти</button>
-      </form>
-      <p role="status" id="mockup-playback-error" hidden></p>
-    </div>
+    <form id="mockup-search" role="search">
+      <input type="search" aria-label="Поиск постов" placeholder="Поиск по ленте">
+      <button type="submit">Найти</button>
+    </form>
+    <p role="status" id="mockup-playback-error" hidden></p>
     <div id="feed-view" class="mockup-feed">
       <div class="mockup-track" aria-label="Посты">
         <p class="mockup-message" role="status">Загружаем публикации…</p>
