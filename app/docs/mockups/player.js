@@ -14,7 +14,7 @@ const tracks = [
 const radio = { artist: 'Past Day', title: 'Осенний день', city: 'Санкт-Петербург' }
 const radioActions = `
     <div class="air-actions" id="air-actions">
-        <button id="air-toggle" type="button" aria-expanded="false" aria-controls="air-list">${icon('icons/air')}<span>Эфир</span></button>
+        <button id="air-toggle" type="button" aria-label="Эфир" aria-expanded="false" aria-controls="air-list">${icon('icons/air')}${feedContent ? '' : '<span>Эфир</span>'}</button>
         <span class="listeners" aria-label="35 слушателей">${icon('icons/listeners')}35</span>
     </div>`
 const airInBar = document.body.dataset.air !== 'screen'

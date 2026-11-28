@@ -123,19 +123,20 @@ const hasSoftRise = () => logoAboveDock() && root.dataset.logoContrast === 'soft
 const menuInset = () => narrow.matches ? 8 : 16
 const threeZones = () => root.dataset.tabs === 'three-zones'
 const groups = [
-    ['logo', 'section-radio', 'air', 'listeners', 'background', 'section-feed', 'search', 'section-about'],
+    ['logo', 'section-radio', 'air', 'background', 'section-feed', 'search', 'section-about'],
     ['previous', 'play', 'next', 'track'],
-    ['mute', 'volume'],
+    ['mute', 'volume', 'listeners'],
 ]
 const itemsById = new Map(items.map(item => [item.id, item]))
 
 const zonePositions = () => {
     const gap = 8
+    const gapAfter = ({ id }) => id.startsWith('section-') ? gap * 2 : gap
     const width = dock.clientWidth
     const zones = groups.map(ids => {
         const controls = ids.map(id => itemsById.get(id)).filter(({ widget }) => !widget.hidden)
-        const size = controls.reduce((sum, { holder }) => sum + holder.offsetWidth, 0)
-            + Math.max(0, controls.length - 1) * gap
+        const size = controls.reduce((sum, item, index) =>
+            sum + item.holder.offsetWidth + (index > 0 ? gapAfter(controls[index - 1]) : 0), 0)
         return { controls, size }
     })
     const visibleZones = zones.filter(({ size }) => size > 0)
@@ -146,9 +147,10 @@ const zonePositions = () => {
         for (const control of controls) {
             const itemWidth = control.holder.offsetWidth
             const last = rows.at(-1)
-            if (last && last.size + gap + itemWidth <= width - 2 * gap) {
+            const spacing = last ? gapAfter(last.controls.at(-1)) : 0
+            if (last && last.size + spacing + itemWidth <= width - 2 * gap) {
                 last.controls.push(control)
-                last.size += gap + itemWidth
+                last.size += spacing + itemWidth
             } else {
                 rows.push({ controls: [control], size: itemWidth })
             }
@@ -175,9 +177,10 @@ const zonePositions = () => {
                 const { offsetWidth, offsetHeight } = progress.holder
                 positions.set('progress', [x + (size - offsetWidth) / 2, -offsetHeight - gap])
             }
-            for (const { id, holder } of controls) {
+            for (const item of controls) {
+                const { id, holder } = item
                 positions.set(id, [x, row * rowHeight + (rowHeight - holder.offsetHeight) / 2])
-                x += holder.offsetWidth + gap
+                x += holder.offsetWidth + gapAfter(item)
             }
             if (stacked) row++
         }
@@ -295,6 +298,7 @@ const positionKey = (id) => {
         // coordinates from the old shared slots or from a different arrangement.
         if (groups[0].includes(id)) return `${style}:section:${section}:${id}`
         if (groups[1].includes(id) || id === 'progress') return `${style}:source:${source}:${id}`
+        if (id === 'listeners') return `${style}:sound:${id}`
         return `${style}:${id}`
     }
     return usesInstrumentPanel() || id.startsWith('section-') || (id === 'logo' && style === 'keys')
@@ -408,7 +412,7 @@ for (const item of items) {
 const syncSection = () => {
     byId('layout-section').value = section
     byId('air-toggle').hidden = section !== 'radio'
-    dock.querySelector('.listeners').hidden = section !== 'radio'
+    dock.querySelector('.listeners').hidden = section !== 'radio' && section !== 'feed'
     byId('background').hidden = section !== 'radio'
     byId('mockup-search').hidden = section !== 'feed'
     syncSource()
