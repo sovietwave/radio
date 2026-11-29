@@ -59,7 +59,6 @@ const settings = [
     ['#previous', 'previous', 'Предыдущий трек'],
     ['#play', 'play', 'Play / пауза'],
     ['#next', 'next', 'Следующий трек'],
-    ['#progress-row', 'progress', 'Прогресс трека'],
     ['#air-toggle', 'air', 'Эфир'],
     ['.listeners', 'listeners', 'Слушатели'],
     ['#background', 'background', 'Смена фона'],
@@ -166,17 +165,12 @@ const zonePositions = () => {
     const positions = new Map()
     let row = 0
     const rowHeight = height / rowCount
-    const progress = itemsById.get('progress')
     rowsByZone.forEach((rows, index) => {
         for (const { controls, size } of rows) {
             const right = width - gap - size
             const center = (width - size) / 2
             let x = index === 0 ? gap : index === 2 ? right : stacked ? center :
                 clamp(center, zones[0].size + gap * 2, right - zones[2].size - gap)
-            if (index === 1 && !progress.widget.hidden) {
-                const { offsetWidth, offsetHeight } = progress.holder
-                positions.set('progress', [x + (size - offsetWidth) / 2, -offsetHeight - gap])
-            }
             for (const item of controls) {
                 const { id, holder } = item
                 positions.set(id, [x, row * rowHeight + (rowHeight - holder.offsetHeight) / 2])
@@ -223,6 +217,7 @@ const initialPosition = (item) => {
     const right = (gap) => dock.clientWidth - holder.offsetWidth - gap
     const volumeWidth = byId('volume').offsetWidth || 56
     const buttonWidth = byId('mute').offsetWidth || 34
+    const skipWidth = itemsById.get('previous').holder.offsetWidth
     const row = Math.round((dock.clientHeight - 40) / 2)
     const lastRow = dock.clientHeight - 44
     const style = root.dataset.tabs
@@ -234,14 +229,12 @@ const initialPosition = (item) => {
         const volumeY = narrow.matches ? keysY + 44 : y(52)
         const trackX = narrow.matches ? 58 : 80
         const sectionX = narrow.matches ? 8 : trackX + byId('artist').parentElement.offsetWidth + 16
-        const progressX = sectionX + (narrow.matches ? 50 : 58)
         const gap = narrow.matches ? 8 : 16
         return {
             logo: [center, raisedLogo ? -holder.offsetHeight - 8 : (narrow.matches ? dock.clientHeight - holder.offsetHeight : y(holder.offsetHeight))],
             play: [narrow.matches ? 8 : 16, narrow.matches ? topRow : keysY],
             track: [trackX, narrow.matches ? topRow : keysY],
-            previous: [sectionX, keysY], progress: [progressX, keysY + 12],
-            next: [progressX + byId('progress-row').offsetWidth + gap, keysY],
+            previous: [sectionX, keysY], next: [sectionX + skipWidth + gap, keysY],
             listeners: [sectionX, keysY], air: [sectionX + (narrow.matches ? 74 : 90), keysY],
             mute: [right(volumeWidth + buttonWidth + gap * 3), volumeY],
             volume: [right(buttonWidth + gap * 2), volumeY],
@@ -252,7 +245,7 @@ const initialPosition = (item) => {
     if (narrow.matches) return {
         logo: [center, lastRow],
         play: [8, 4], track: [52, 4],
-        previous: [8, 44], progress: [52, 51], next: [52 + 146, 44],
+        previous: [8, 44], next: [16 + skipWidth, 44],
         listeners: [12, 44], air: [62, 44],
         mute: [right(volumeWidth + buttonWidth + 10), lastRow],
         volume: [right(buttonWidth + 7), lastRow], background: [right(4), lastRow],
@@ -262,8 +255,7 @@ const initialPosition = (item) => {
     return {
         logo: [center, row + (style === 'keys' ? 12 : 0)],
         play: [16, row], track: [64, row],
-        previous: [sectionLeft, row], progress: [sectionLeft + 48, row + 8],
-        next: [sectionLeft + 56 + byId('progress-row').offsetWidth, row],
+        previous: [sectionLeft, row], next: [sectionLeft + skipWidth + 8, row],
         listeners: [sectionLeft, row], air: [sectionLeft + 52, row],
         mute: [right(volumeWidth + buttonWidth + 36), row],
         volume: [right(buttonWidth + 28), row], background: [right(16), row],
@@ -297,7 +289,7 @@ const positionKey = (id) => {
         // The left zone reflows by section, the transport by source. Don't reuse
         // coordinates from the old shared slots or from a different arrangement.
         if (groups[0].includes(id)) return `${style}:section:${section}:${id}`
-        if (groups[1].includes(id) || id === 'progress') return `${style}:source:${source}:${id}`
+        if (groups[1].includes(id)) return `${style}:source:${source}:${id}`
         if (id === 'listeners') return `${style}:sound:${id}`
         return `${style}:${id}`
     }
@@ -421,13 +413,11 @@ const syncSection = () => {
 }
 const syncSource = () => {
     byId('layout-source').value = source
-    const { track, duration, status } = postFeed.getState()
-    const hasTrack = source === 'feed' && track !== null
-    for (const id of ['previous', 'next']) byId(id).disabled = !hasTrack
-    byId('progress').disabled = !hasTrack || !duration || status === 'loading' || status === 'error'
     const showFeedControls = source === 'feed'
+    const hasTrack = showFeedControls && postFeed.getState().track !== null
+    for (const id of ['previous', 'next']) byId(id).disabled = !hasTrack
     if (byId('previous').hidden === !showFeedControls) return
-    for (const id of ['previous', 'next', 'progress-row']) byId(id).hidden = !showFeedControls
+    for (const id of ['previous', 'next']) byId(id).hidden = !showFeedControls
     positionItems()
 }
 byId('layout-section').onchange = (event) => { location.hash = event.target.value }

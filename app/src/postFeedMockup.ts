@@ -2,7 +2,7 @@ import { createPostDetail, postMatchesSearch, updateActiveTrackElements } from '
 import { loadPublicFeedIndex } from './feedData'
 import {
      feedPlayerGetState, feedPlayerInit, feedPlayerNext, feedPlayerPlayTrack,
-     feedPlayerPrev, feedPlayerSeek, feedPlayerSelectTrack, feedPlayerStop, feedPlayerToggle,
+     feedPlayerPrev, feedPlayerSelectTrack, feedPlayerStop, feedPlayerToggle,
      type FeedPlayerAdjacentTrackDirection,
 } from './feedPlayer'
 import type { PublicFeedPost } from './feedTypes'
@@ -308,7 +308,6 @@ export function initPostFeedMockup(getVolume: () => number) {
           stop: feedPlayerStop,
           previous: feedPlayerPrev,
           next: feedPlayerNext,
-          seek: feedPlayerSeek,
           selectDefault,
           toggle: () => { if (selectDefault()) feedPlayerToggle() },
      }

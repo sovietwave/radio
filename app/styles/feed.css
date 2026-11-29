@@ -204,7 +204,7 @@ body[data-view='feed'] #feed-player-bar {
 
 #feed-player-controls {
      display: grid;
-     grid-template-columns: 36px 48px 36px minmax(120px, 1fr) 92px;
+     grid-template-columns: 36px 48px 36px;
      gap: 16px;
      height: 100%;
      align-items: center;
@@ -259,37 +259,6 @@ body[data-view='feed'] #feed-player-bar {
 
 .feed-player-toggle[data-status='playing'] .feed-player-toggle-pause {
      display: block;
-}
-
-#feed-player-progress-container {
-     width: 100%;
-     min-width: 0;
-     height: 100%;
-     box-sizing: border-box;
-     padding-right: 10px;
-     padding-left: 10px;
-}
-
-#feed-player-progress {
-     width: 100%;
-     height: 100%;
-     cursor: pointer;
-}
-
-#feed-player-progress:active {
-     cursor: grabbing;
-}
-
-#feed-player-progress:disabled {
-     cursor: not-allowed;
-}
-
-#feed-player-time {
-     color: rgba(255, 255, 255, 0.48);
-     font-size: 12pt;
-     line-height: 1;
-     text-align: left;
-     white-space: nowrap;
 }
 
 .feed-chrome {
@@ -716,7 +685,73 @@ body[data-view='feed'] #feed-player-bar {
 
 .feed-post-track-active::before {
      content: '•';
-     margin-right: 12px;
+     position: absolute;
+     inset-block-start: 0;
+     inset-inline-start: -0.65em;
+}
+
+.feed-seek-tracks {
+     /* The blank space at the end becomes the gap below the selected track. */
+     --feed-seek-space: 32px;
+     --feed-seek-easing: cubic-bezier(0.22, 1, 0.36, 1);
+     padding-block-end: var(--feed-seek-space);
+}
+
+.feed-seek-tracks > li {
+     position: relative;
+     transition: translate 220ms var(--feed-seek-easing);
+}
+
+.feed-seek-tracks > li:has(> .feed-track-seek) ~ li {
+     translate: 0 var(--feed-seek-space);
+}
+
+.feed-track-seek {
+     position: absolute;
+     z-index: 1;
+     inset-block-start: 100%;
+     inset-inline-start: 0;
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) auto;
+     align-items: center;
+     gap: 8px;
+     inline-size: min(100%, 14rem);
+     block-size: var(--feed-seek-space);
+     color: rgba(255, 255, 255, 0.68);
+     font: 13px/1 'Evolventa', Arial, sans-serif;
+     font-variant-numeric: tabular-nums;
+     white-space: nowrap;
+     pointer-events: auto;
+     animation: feed-track-seek-in 180ms ease-out both;
+}
+
+.feed-track-seek > input[type="range"] {
+     color-scheme: dark;
+     accent-color: #dad2ac;
+     inline-size: 100%;
+     min-inline-size: 0;
+     block-size: 100%;
+     margin: 0;
+     cursor: pointer;
+}
+
+.feed-track-seek > input:disabled {
+     cursor: not-allowed;
+}
+
+@keyframes feed-track-seek-in {
+     from { opacity: 0; }
+     to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .feed-seek-tracks > li {
+          transition: none;
+     }
+
+     .feed-track-seek {
+          animation: none;
+     }
 }
 
 .feed-post-footer {
@@ -906,7 +941,7 @@ body[data-view='feed'] #feed-player-bar {
 
 .feed-detail-tracks {
      margin: 0;
-     padding: 0;
+     padding-inline-start: 0;
      list-style: none;
 }
 
@@ -915,6 +950,7 @@ body[data-view='feed'] #feed-player-bar {
 }
 
 .feed-detail-track {
+     position: relative;
      display: inline-flex;
      max-width: 100%;
      align-items: baseline;
@@ -939,7 +975,9 @@ body[data-view='feed'] #feed-player-bar {
 
 .feed-detail-track-active::before {
      content: '•';
-     flex: 0 0 auto;
+     position: absolute;
+     inset-block-start: 0;
+     inset-inline-start: -0.65em;
 }
 
 .feed-detail-track-title {
@@ -1254,17 +1292,13 @@ body[data-view='feed'] #feed-player-bar {
      }
 
      #feed-player-controls {
-          grid-template-columns: 30px 38px 30px minmax(70px, 1fr) 72px;
+          grid-template-columns: 30px 38px 30px;
           gap: 8px;
      }
 
      .feed-player-button {
           height: 34px;
           font-size: 20pt;
-     }
-
-     #feed-player-time {
-          font-size: 10pt;
      }
 
      .feed-chrome {

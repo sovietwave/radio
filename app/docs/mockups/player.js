@@ -97,10 +97,10 @@ document.body.insertAdjacentHTML('afterbegin', `
                 </div>
                 <div class="now-playing">
                     <div class="track-line"><span id="artist"></span><span id="track-title"></span></div>
-                    <div id="progress-row" class="progress-row">
+                    ${feedContent ? '' : `<div id="progress-row" class="progress-row">
                         <input id="progress" type="range" min="0" step="1" aria-label="Позиция трека">
                         <span id="track-time"></span>
-                    </div>
+                    </div>`}
                 </div>
             </div>
             <div class="bar-actions">
@@ -179,7 +179,10 @@ const renderPlayer = () => {
         : tracks[feed.index]
     byId('artist').textContent = artist
     byId('track-title').textContent = title
-    if (!feedContent) byId('previous').hidden = byId('next').hidden = byId('progress-row').hidden = !isFeed
+    if (!feedContent) {
+        byId('previous').hidden = byId('next').hidden = byId('progress-row').hidden = !isFeed
+        renderProgress(feed.time, isFeed ? tracks[feed.index].duration : null)
+    }
     const active = state ? state.status === 'playing' : playing
     byId('play').disabled = state?.status === 'loading'
     changeIcon('play', active ? 'Пауза' : 'Воспроизвести', active ? 'pause' : 'play')
@@ -190,7 +193,6 @@ const renderPlayer = () => {
         row.setAttribute('aria-pressed', String(active))
         row.firstElementChild.src = `${sprites}${active && playing ? 'pause' : 'play'}.svg`
     }
-    renderProgress(state ? state.currentTime : feed.time, isFeed ? (state ? state.duration : tracks[feed.index].duration) : null)
     window.dispatchEvent(new Event('mockup:player'))
 }
 
@@ -234,16 +236,12 @@ byId('radio-play').onclick = () => {
     playing = source !== 'radio' || !playing
     changeSource('radio')
 }
-byId('progress').oninput = (event) => {
-    const position = Number(event.target.value)
-    if (liveFeed) liveFeed.seek(position)
-    else {
-        feed.time = position
-        renderProgress(feed.time, tracks[feed.index].duration)
-    }
-}
 for (const row of trackRows) row.onclick = () => playFeed(Number(row.dataset.track))
 if (!feedContent) {
+    byId('progress').oninput = (event) => {
+        feed.time = Number(event.target.value)
+        renderProgress(feed.time, tracks[feed.index].duration)
+    }
     setInterval(() => {
         if (source !== 'feed' || !playing) return
         if (++feed.time >= tracks[feed.index].duration) skip(1)

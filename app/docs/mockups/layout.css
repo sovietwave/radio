@@ -339,7 +339,6 @@ body[data-air="layout"].collapsed { --logo-scale: 1; }
 }
 .layout-item #logo img { width: 100%; max-height: none; }
 .layout-item .track-line { display: grid; width: clamp(120px, 14vw, 220px); gap: 2px; align-content: center; min-height: 40px; }
-.layout-item .progress-row { width: clamp(138px, 15vw, 240px); min-height: 24px; margin: 0; }
 .layout-item .listeners { min-height: 40px; }
 .layout-item .listeners img { width: 18px; height: 18px; }
 .layout-item #air-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; }
@@ -374,7 +373,6 @@ body[data-air="layout"].collapsed { --logo-scale: 1; }
 [data-tabs="three-zones"] .layout-item .icon-button { width: 44px; height: 52px; }
 [data-tabs="three-zones"] .layout-item .icon-button img,
 [data-tabs="three-zones"] .layout-item :is(.listeners, #air-toggle) img { width: 30px; height: 30px; }
-[data-tabs="three-zones"] .layout-item .progress-row { width: clamp(112px, 13vw, 220px); }
 [data-tabs="three-zones"] .layout-item .track-line { width: clamp(104px, 12vw, 220px); }
 [data-tabs="three-zones"] .layout-item #volume { width: clamp(66px, 10vw, 180px); }
 
@@ -383,12 +381,7 @@ body[data-air="layout"].collapsed { --logo-scale: 1; }
     [data-tabs="three-zones"] .layout-item .icon-button { width: 34px; height: 42px; }
     [data-tabs="three-zones"] .layout-item .icon-button img,
     [data-tabs="three-zones"] .layout-item :is(.listeners, #air-toggle) img { width: 22px; height: 22px; }
-    [data-tabs="three-zones"] .layout-item .progress-row { width: 88px; }
     [data-tabs="three-zones"] .layout-item .track-line { width: 76px; }
-}
-
-@media (max-width: 1150px) {
-    .layout-item .progress-row { width: 138px; }
 }
 
 @media (max-width: 480px) {
@@ -429,8 +422,6 @@ body[data-air="layout"].collapsed { --logo-scale: 1; }
 }
 :is([data-instrument-panel], [data-tabs="three-zones"]) #artist { font-size: 16px; }
 :is([data-instrument-panel], [data-tabs="three-zones"]) #track-title { font-size: 24px; }
-[data-instrument-panel] .progress-row { width: clamp(128px, calc(24vw - 150px), 240px); }
-:is([data-instrument-panel], [data-tabs="three-zones"]) #track-time { font-size: 14px; }
 :is([data-instrument-panel], [data-tabs="three-zones"]) .layout-item :is(.listeners, #air-toggle) {
     min-height: 52px;
     font-size: 24px;
@@ -450,8 +441,6 @@ body[data-air="layout"].collapsed { --logo-scale: 1; }
 [data-tabs="logo-above-dock"] .sections .section-link:is([aria-current], :hover) {
     background: #ffffff0d;
 }
-[data-tabs="logo-above-dock"] .progress-row { width: clamp(106px, calc(24vw - 200px), 220px); }
-
 [data-tabs="logo-above-dock"]:is([data-logo-contrast="shade"], [data-logo-contrast="outline"], [data-logo-contrast="soft-rise"]) .layout-item #logo img {
     filter:
         drop-shadow(0 0 1px #000)
@@ -480,7 +469,6 @@ body[data-air="layout"].collapsed { --logo-scale: 1; }
         font-size: 20px;
     }
     [data-instrument-panel] .layout-item #volume { width: 112px; height: 44px; }
-    [data-instrument-panel] .progress-row { width: 144px; }
     [data-instrument-panel] .track-line { min-height: 44px; width: min(240px, calc(100vw - 68px)); }
     [data-tabs="logo-above-dock"] .sections .section-link { width: 80px; }
     [data-tabs="logo-above-dock"] .layout-item #logo { --logo-width: 122px; --logo-height: 46px; }

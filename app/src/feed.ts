@@ -2,7 +2,10 @@ import { loadPublicFeedIndex } from './feedData'
 import type { PublicFeedLink, PublicFeedPost, PublicFeedTrack } from './feedTypes'
 import {
      feedPlayerGetState,
+     feedPlayerHasTrackSource,
      feedPlayerPlayTrack,
+     feedPlayerRenderProgress,
+     feedPlayerSeek,
      feedPlayerSelectTrack,
      feedPlayerToggle,
      type FeedPlayerAdjacentTrackDirection,
@@ -637,26 +640,58 @@ const scrollFeedListTargetIntoView = (
      }
 }
 
+const createInlineSeek = (title: string) => {
+     const element = createElement('div', 'feed-track-seek')
+     const progress = createElement('input', 'feed-track-seek-progress')
+     const time = createElement('span', 'feed-track-seek-time')
+
+     progress.type = 'range'
+     progress.min = '0'
+     progress.step = '0.1'
+     progress.setAttribute('aria-label', `Перемотка: ${title}`)
+     progress.addEventListener('input', () => feedPlayerSeek(progress.valueAsNumber))
+     element.addEventListener('click', (event) => event.stopPropagation())
+     element.append(progress, time)
+
+     return { element, progress, time }
+}
+
+let inlineSeek: ReturnType<typeof createInlineSeek> | null = null
+
 export const updateActiveTrackElements = (state: FeedPlayerState) => {
      const activeTrackKey = getActiveTrackKey(state)
+     const showSeek = state.status === 'loading' || state.status === 'playing' ||
+          (state.status === 'paused' && feedPlayerHasTrackSource())
+     let seekRow: HTMLElement | null = null
 
-     document
-          .querySelectorAll<HTMLButtonElement>('[data-feed-track-key]')
-          .forEach((button) => {
-               const isActive = button.dataset.feedTrackKey === activeTrackKey
-               const isPlaying = isActive && state.status === 'playing'
-               const isDetailTrack = button.classList.contains('feed-detail-track')
+     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-feed-track-key]')) {
+          const isActive = button.dataset.feedTrackKey === activeTrackKey
+          const isPlaying = isActive && state.status === 'playing'
+          const isDetailTrack = button.classList.contains('feed-detail-track')
 
-               button.classList.toggle(
-                    isDetailTrack ? activeDetailTrackClass : activeListTrackClass,
-                    isActive
-               )
-               button.classList.toggle(
-                    isDetailTrack ? playingDetailTrackClass : playingListTrackClass,
-                    isPlaying
-               )
-               button.setAttribute('aria-pressed', isActive ? 'true' : 'false')
-          })
+          button.classList.toggle(
+               isDetailTrack ? activeDetailTrackClass : activeListTrackClass,
+               isActive
+          )
+          button.classList.toggle(
+               isDetailTrack ? playingDetailTrackClass : playingListTrackClass,
+               isPlaying
+          )
+          button.setAttribute('aria-pressed', isActive ? 'true' : 'false')
+          if (isActive && showSeek) seekRow = button.parentElement
+     }
+
+     if ((inlineSeek?.element.parentElement ?? null) !== seekRow) {
+          inlineSeek?.element.remove()
+          inlineSeek = null
+
+          if (seekRow && state.post && state.track) {
+               inlineSeek = createInlineSeek(getTrackTitle(state.post, state.track))
+               seekRow.append(inlineSeek.element)
+          }
+     }
+
+     if (inlineSeek) feedPlayerRenderProgress(state, inlineSeek.progress, inlineSeek.time)
 }
 
 window.addEventListener('feed-player:state-change', (event) => {
@@ -979,6 +1014,7 @@ const createTrackList = (post: PublicFeedPost): HTMLElement => {
           return list
      }
 
+     list.classList.add('feed-seek-tracks')
      post.tracks.forEach((track) => {
           const item = createElement('li', 'feed-post-track feed-text-subheading')
           const button = createElement(
@@ -1190,7 +1226,7 @@ const createDetailTrackList = (post: PublicFeedPost): HTMLElement => {
           return section
      }
 
-     const list = createElement('ol', 'feed-detail-tracks')
+     const list = createElement('ol', 'feed-detail-tracks feed-seek-tracks')
 
      post.tracks.forEach((track) => {
           const item = createElement('li', 'feed-detail-track-item')

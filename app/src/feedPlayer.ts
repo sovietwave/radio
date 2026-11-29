@@ -59,6 +59,21 @@ const formatTime = (seconds: number | null): string => {
      return `${minutes}:${rest.toString().padStart(2, '0')}`
 }
 
+export const feedPlayerRenderProgress = (
+     snapshot: FeedPlayerState,
+     progress: HTMLInputElement,
+     timeElement: HTMLElement
+) => {
+     const duration = Math.max(0, snapshot.duration ?? 0)
+
+     progress.disabled = !canSeek(snapshot)
+     progress.max = `${duration}`
+     progress.value = `${Math.min(snapshot.currentTime, duration)}`
+
+     const time = `${formatTime(snapshot.currentTime)} / ${formatTime(snapshot.duration)}`
+     if (timeElement.textContent !== time) timeElement.textContent = time
+}
+
 const cloneState = (): FeedPlayerState => ({ ...state })
 
 const dispatchStateChange = () => {
@@ -90,11 +105,8 @@ const renderPlayerBar = () => {
      const titleElement = getElement<HTMLButtonElement>('feed-player-title')
      const errorElement = getElement('feed-player-error')
      const toggleButton = getElement<HTMLButtonElement>('feed-player-toggle')
-     const progress = getElement<HTMLInputElement>('feed-player-progress')
-     const timeElement = getElement('feed-player-time')
 
      const hasTrack = Boolean(state.post && state.track)
-     const duration = state.duration ?? 0
      const isPlayable = hasTrack && state.status !== 'error'
 
      if (artistElement) {
@@ -134,18 +146,6 @@ const renderPlayerBar = () => {
 
      setButtonState('feed-player-prev', !hasTrack)
      setButtonState('feed-player-next', !hasTrack)
-
-     if (progress) {
-          progress.disabled = !hasTrack || duration <= 0
-          progress.max = `${Math.max(0, duration)}`
-          progress.value = `${Math.min(state.currentTime, Math.max(0, duration))}`
-     }
-
-     if (timeElement) {
-          timeElement.textContent = `${formatTime(state.currentTime)} / ${formatTime(
-               state.duration
-          )}`
-     }
 }
 
 const setState = (nextState: Partial<FeedPlayerState>) => {
@@ -217,7 +217,7 @@ const getTrackSelection = (
      return trackIndex >= 0 && track ? { track, trackIndex } : null
 }
 
-const isSelectedTrackLoaded = () => {
+export const feedPlayerHasTrackSource = () => {
      if (!feedAudio || !state.track || !activeAudioUrl) return false
 
      const audioUrl = getAbsoluteAudioUrl(state.track.audioUrl)
@@ -227,6 +227,15 @@ const isSelectedTrackLoaded = () => {
           (feedAudio.currentSrc === audioUrl || feedAudio.src === audioUrl)
      )
 }
+
+const canSeek = (snapshot: FeedPlayerState) =>
+     (snapshot.status === 'playing' || snapshot.status === 'paused') &&
+     snapshot.duration !== null &&
+     Number.isFinite(snapshot.duration) &&
+     snapshot.duration > 0 &&
+     feedAudio !== null &&
+     feedAudio.readyState >= HTMLMediaElement.HAVE_METADATA &&
+     feedPlayerHasTrackSource()
 
 export const feedPlayerGetState = (): FeedPlayerState => cloneState()
 
@@ -328,7 +337,7 @@ export const feedPlayerToggle = () => {
           return
      }
 
-     if (!isSelectedTrackLoaded()) {
+     if (!feedPlayerHasTrackSource()) {
           feedPlayerPlayTrack(state.post, state.track.id)
           return
      }
@@ -429,9 +438,10 @@ const requestActivePostOpen = () => {
 }
 
 export const feedPlayerSeek = (value: number) => {
-     if (!feedAudio || !Number.isFinite(value)) return
-     feedAudio.currentTime = value
-     setState({ currentTime: value })
+     if (!feedAudio || !canSeek(state) || !Number.isFinite(value)) return
+     const currentTime = Math.min(Math.max(0, value), state.duration ?? 0)
+     feedAudio.currentTime = currentTime
+     setState({ currentTime })
 }
 
 const bindDomControls = () => {
@@ -450,13 +460,6 @@ const bindDomControls = () => {
      getElement<HTMLButtonElement>('feed-player-title')?.addEventListener(
           'click',
           requestActivePostOpen
-     )
-
-     getElement<HTMLInputElement>('feed-player-progress')?.addEventListener(
-          'input',
-          (event) => {
-               feedPlayerSeek(Number((event.target as HTMLInputElement).value))
-          }
      )
 }
 

@@ -77,7 +77,11 @@ Check:
 
 - Starting a feed mp3 stops the radio stream.
 - Starting radio playback stops the feed mp3.
-- Feed player play/pause, previous, next and seek work.
+- The bottom feed player offers play/pause, previous and next, but no seek bar.
+- In a multi-track post, the inline seek appears below the current track and
+  stays visible on pause. It is disabled until the audio can be seeked and
+  disappears after stopping or on a media error. Seeking with the pointer or
+  arrow keys updates the shared playback position without opening the post.
 - Track end advances to the next track in the same post.
 - The last track stops at the end.
 - The shared volume slider affects both radio and feed mp3.
@@ -96,6 +100,10 @@ Verify:
 - Feed content does not go under the bottom player.
 - Post detail cover fits the visible area without cropping.
 - Track lists can stretch posts vertically without overlapping meta.
+- In `/feed`, `/feed/:slug` and the design mockup, starting or switching tracks
+  moves only the rows that need to make room for seek. Switching to the last
+  track or stopping playback does not change card height or scroll position.
+  With reduced motion enabled, rows move without animation.
 - City, tags and external links remain readable and aligned.
 - The feed scrollbar remains usable.
 
