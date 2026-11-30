@@ -1,0 +1,14 @@
+/* Proposed UI roles shared by the catalog and the post-feed stand only. */
+:root {
+    --ui-display: 3rem/normal "Stereonic-M", sans-serif;
+    --ui-radio-city: 1.833333rem/normal "Stereonic-M", sans-serif;
+    --ui-title: 1.75rem/1.15 "Stereonic-M", sans-serif;
+    --ui-item: 1.25rem/1.25 "Stereonic-M", sans-serif;
+    --ui-body: 1rem/1.5 "Evolventa", sans-serif;
+    --ui-action: 1.125rem/1.25 "Stereonic-M", sans-serif;
+    --ui-caption: .875rem/1.4 "Evolventa", sans-serif;
+    --ui-control: 2.75rem;
+}
+@media (max-width: 800px), (max-height: 500px) {
+    :root { --ui-display: var(--ui-radio-city); }
+}

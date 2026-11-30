@@ -1,0 +1,109 @@
+/* The layout editor still owns positions, panel height and tab finishes.
+   Apply the same roles to visible cards and their measurement copies. */
+html { font-size: 100%; }
+body, #feed, .mockup-message, #mockup-search input, .feed-detail-empty-tracks {
+    font: var(--ui-body);
+}
+
+/* Mirror the on-air block in soviet.css. Its play target and city line
+   are part of the display composition, not compact dock controls. */
+[data-air="layout"] .radio-track {
+    inset: calc(var(--editor) + 4.375rem) 2.1875rem auto;
+    color: white;
+    font: var(--ui-display);
+    text-shadow: 1px 1px 3px rgb(0 0 0 / 75%);
+}
+.radio-artist { margin-bottom: .5rem; }
+.radio-artist a, #radio-play {
+    opacity: .8;
+    transition: opacity .2s ease, filter .2s ease;
+}
+.radio-artist a { text-decoration: underline; }
+.radio-title, .radio-city { opacity: .8; }
+.radio-city { margin: 0; font: var(--ui-radio-city); }
+#radio-play {
+    width: 9.375rem;
+    height: 6.25rem;
+    margin: 0 auto .5rem;
+    background: transparent;
+    filter: drop-shadow(1px 1px 3px rgb(0 0 0 / 75%));
+}
+#radio-play img { width: 3.125rem; height: 3.125rem; filter: none; }
+.radio-artist a:is(:hover, :focus-visible), #radio-play:is(:hover, :focus-visible) {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgb(255 222 128 / 70%));
+}
+@media (max-width: 300px), (max-height: 400px) {
+    [data-air="layout"] .radio-track { top: var(--editor); }
+}
+.about h1, .air-panel-header h2, .feed-detail-artist { font: var(--ui-title); }
+.air-panel-track, .feed-detail-track, .feed-detail-track-title,
+body[data-air] #track-title { font: var(--ui-item); }
+
+.layout-toolbar, .air-panel, .air-panel-header div, .air-panel time,
+body[data-air] #artist, #mockup-playback-error,
+body[data-air] .layout-item .listeners,
+.feed-detail-track-artist, .feed-detail-footer, .feed-detail-tags, .feed-detail-meta {
+    font: var(--ui-caption);
+}
+.feed-detail-track-artist, .feed-detail-footer { color: #bdbdb7; }
+.feed-detail-footer .feed-text-note { opacity: 1; }
+
+/* Dock presets place the links; every preset uses the same text-only states. */
+#section-navigation .section-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: max-content;
+    min-height: 2.75rem;
+    padding-inline: .35em;
+    font: 1.833333rem/1 "Stereonic-M", sans-serif;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: #fff;
+    opacity: .7;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-shadow: none;
+    filter: none;
+    text-decoration: none;
+    transition: opacity .2s ease, text-shadow .2s ease;
+}
+#section-navigation .section-link::before,
+#section-navigation .section-link::after { content: none; }
+#section-navigation .section-link[aria-current="page"] {
+    opacity: 1;
+    color: #ffde80;
+}
+#section-navigation .section-link:is(:hover, :focus-visible) {
+    opacity: 1;
+    text-shadow: 0 0 3px rgb(255 222 128 / 70%);
+}
+#section-navigation .section-link:focus-visible { outline: 2px solid #ffde80; }
+@media (prefers-reduced-motion: reduce) {
+    #section-navigation .section-link { transition: none; }
+}
+
+body[data-air] .layout-item #air-toggle,
+.layout-toolbar :is(button, select), #mockup-search button, .feed-detail-link-text {
+    font: var(--ui-action);
+}
+.feed-detail-link-text { text-decoration: underline; text-underline-offset: .15em; }
+.layout-toolbar :is(button, select), #mockup-search :is(input, button) {
+    border-radius: .35em;
+    padding-inline: .65em;
+}
+body[data-air] .layout-item .icon-button {
+    width: var(--ui-control);
+    height: var(--ui-control);
+}
+body[data-air] .layout-item .icon-button img {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+body[data-air] .layout-item #volume {
+    max-width: 12rem;
+    height: var(--ui-control);
+}
+body :focus-visible { outline: 2px solid #ffde80; outline-offset: -2px; }

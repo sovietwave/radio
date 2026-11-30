@@ -11,7 +11,7 @@ const tracks = [
     { artist: 'hehehe', title: 'Наугад', city: 'Владивосток, Москва', date: '03.04.2026', tags: ['sovietwave', 'indiepop'], duration: 286 },
     { artist: 'Привет', title: 'Нормально', city: 'Москва', date: '01.04.2026', tags: ['sovietwave', 'indiepop'], duration: 141 },
 ]
-const radio = { artist: 'Past Day', title: 'Осенний день', city: 'Санкт-Петербург' }
+const radio = { artist: 'Past Day', title: 'Осенний день', city: 'Санкт-Петербург', artistUrl: 'https://pastdayband.bandcamp.com' }
 const airHistory = [
     ['18:42', radio.artist, radio.title],
     ['18:39', 'Наукоград', 'Глубина'],
@@ -30,8 +30,8 @@ document.body.insertAdjacentHTML('afterbegin', `
     <main>
         <section class="radio" id="radio" aria-label="Радио">
             <div class="radio-track">
-                <div>${radio.artist}</div>
-                <div>${radio.title}</div>
+                <div class="radio-artist">${feedContent ? `<a href="${radio.artistUrl}" target="_blank" rel="noopener" title="Страница артиста">${radio.artist}</a>` : radio.artist}</div>
+                <div class="radio-title">${radio.title}</div>
                 ${button('radio-play', 'Слушать радио', 'play')}
                 <div class="radio-city">${radio.city}</div>
                 ${airInBar ? '' : radioActions}
@@ -83,7 +83,7 @@ document.body.insertAdjacentHTML('afterbegin', `
         <section class="content about" id="about" hidden><h1>О нас</h1></section>
     </main>
     <footer class="dock">
-        <nav class="sections" aria-label="Разделы">
+        <nav class="sections" id="section-navigation" aria-label="Разделы">
             <a href="#radio">Радио</a>
             <a href="#feed">Лента</a>
             <a href="#about">О нас</a>
@@ -124,7 +124,7 @@ const panels = ['radio', 'feed', 'about']
 const feed = { index: 0, time: 0 }
 let liveFeed
 let source = 'radio'
-let playing = true
+let playing = !feedContent
 let section
 let feedScroll = 0
 let volume = 75

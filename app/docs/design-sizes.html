@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Советская Волна · Базовые элементы UI</title>
+  <link rel="stylesheet" href="../styles/fonts.css">
+  <link rel="stylesheet" href="../styles/rangeinput.css">
+  <link rel="stylesheet" href="../styles/soviet.css">
+  <link rel="stylesheet" href="../styles/navi.css">
+  <link rel="stylesheet" href="../styles/feed.css">
+  <link rel="stylesheet" href="./ui-scale.css">
+  <style>
+    html, body { height: auto; overflow: visible; }
+    main { max-width: 60rem; margin: auto; padding: 1rem; }
+    .guide, .role, .spec { font: 16px/1.5 system-ui, sans-serif; }
+    h1, h2 { text-wrap: balance; }
+    .guide a, .role { color: #ffde80; }
+    .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+    .row { display: grid; gap: .3rem; padding: .75rem 0; border-top: 1px solid #444; }
+    .role { margin: 0; }
+    .spec { display: block; color: #bbb; font-size: 13px; overflow-wrap: anywhere; }
+    .sample { min-width: 0; overflow: auto; padding: .5rem; background: #171717; }
+    /* Isolate the glyphs without bringing fixed panels into the catalog. */
+    .sample :is(#top-navi, #links-title-section, #air-title-section) { position: static; height: auto; margin: 0; padding: 0; background: none; box-shadow: none; }
+    .sample [data-measure] { margin-block: 0; }
+    .sample input { max-width: 100%; }
+    /* medium is the user's default. Local em here previews rem under a 100%
+       root, without changing the legacy 16pt root used by the left column. */
+    .proposal { font-size: medium; color: #eceae2; overflow-wrap: anywhere; }
+    .proposal > * { font: var(--recipe); }
+    .proposal [data-lines] { white-space: pre-line; }
+    .proposal[data-token="caption"] { color: #bdbdb7; }
+    .proposal :is(button, input) { color: inherit; background: transparent; border: 1px solid #777; border-radius: .35em; padding: .25em .65em; max-width: 100%; box-sizing: border-box; }
+    .proposal a { color: inherit; opacity: 1; text-decoration: underline; text-underline-offset: .15em; }
+    .proposal :focus-visible { outline: 2px solid #ffde80; outline-offset: 2px; }
+    .proposal .play { width: 2.75em; height: 2.75em; padding: .65em; }
+    .proposal .play img { width: 100%; height: 100%; }
+    .proposal input[type="range"] { appearance: auto; width: 12em; height: 2.75em; accent-color: #ffde80; }
+    @media (max-width: 48rem) { .columns { grid-template-columns: minmax(0, 1fr); } #system { grid-row: 1; } }
+  </style>
+</head>
+<body>
+<main>
+  <header class="guide">
+    <h1>Базовые элементы UI</h1>
+    <nav><a href="#system">Единая система</a> · <a href="#inventory">Каталог текущих стилей</a></nav>
+  </header>
+  <div class="columns">
+    <section id="inventory"><h2 class="guide">Каталог текущих стилей</h2></section>
+    <section id="system">
+      <h2 class="guide">Единая система</h2>
+      <p class="guide">Шесть ролей для радио, меню и ленты. Выбирайте стиль по задаче текста, а не по странице.</p>
+      <div id="scale"></div>
+      <h3 class="guide">Управление без текста</h3>
+      <div class="sample proposal" style="--recipe: 1em/1 system-ui">
+        <button class="play" aria-label="Образец кнопки воспроизведения"><img src="/assets/sprites/play.svg" alt=""></button>
+        <input type="range" aria-label="Громкость">
+      </div>
+      <p class="spec">Кнопка мини-плеера — 2.75rem. На экране радио у кнопки отдельный размер: 9.375 × 6.25rem, иконка — 3.125rem. Ширина ползунка — до 12rem.</p>
+      <h3 class="guide">Единицы</h3>
+      <p class="guide">Кегль и отступы — в rem от базового шрифта браузера (корень 100%).
+        Высота строки — множитель без единиц. Иконки и подчёркивания рядом с текстом — в em от его кегля.
+        Тонкая рамка — 1px, контур фокуса — 2px. Для экранной шкалы pt не нужны.</p>
+    </section>
+  </div>
+  <noscript>Для отображения каталога включите JavaScript.</noscript>
+</main>
+<script type="module">
+  // Small fixtures preserve the production selectors (including the combined
+  // feed-text-* classes assigned in feed.ts). Measure the marked leaf only.
+  const groups = [
+    ['tracks', 'Исполнитель, трек и город', [
+      ['Эфир · исполнитель', '<div id="player-artist" class="player-track"><a data-measure id="player-artist-link">Маяк</a></div>'],
+      ['Эфир · название трека', '<div data-measure id="player-title" class="player-track">Последняя электричка</div>'],
+      ['Эфир · город', '<div data-measure id="player-city" class="player-track">Ленинград</div>'],
+      ['Лента · исполнитель на карточке', '<h2 class="feed-post-artist feed-text-heading"><a data-measure class="feed-artist-link feed-metadata-link">Маяк</a></h2>'],
+      ['Лента · трек на карточке', '<div class="feed-post-track feed-text-subheading"><button data-measure class="feed-post-track-button">Последняя электричка</button></div>'],
+      ['Лента · город на карточке', '<div class="feed-post-footer"><a data-measure class="feed-post-location feed-text-note feed-metadata-link">Ленинград</a></div>'],
+      ['Публикация · исполнитель', '<h1 class="feed-detail-artist feed-text-heading"><a data-measure class="feed-artist-link feed-metadata-link">Маяк</a></h1>'],
+      ['Публикация · название трека', '<button class="feed-detail-track feed-text-subheading"><span data-measure class="feed-detail-track-title">Последняя электричка</span></button>'],
+      ['Публикация · артист рядом с треком', '<button class="feed-detail-track feed-text-subheading"><span data-measure class="feed-detail-track-artist">Маяк</span></button>'],
+      ['Мини-плеер · исполнитель', '<div data-measure id="feed-player-artist">Маяк</div>'],
+      ['Мини-плеер · название трека', '<button data-measure id="feed-player-title">Последняя электричка</button>'],
+    ]],
+    ['menu', 'Меню и эфирная сетка', [
+      ['Меню · заголовок', '<div id="links-title-section"><div data-measure id="links-title">#sovietwave</div></div>'],
+      ['Меню · описание', '<div data-measure id="links-subtitle">Современная отечественная музыка</div>'],
+      ['Меню · название группы', '<div data-measure class="links-label">Наши соцсети</div>'],
+      ['Меню · пункт раздела', '<a data-measure class="links-button" href="#feed">Лента</a>'],
+      ['Меню · ссылка с иконкой', '<a data-measure class="links-button" href="#menu"><img class="links-icon" src="/assets/sprites/icons/telegram.svg" alt=""><u>Канал</u></a>'],
+      ['Меню · подпись формата', '<div class="links-button"><a class="links-textbutton"><span data-measure class="links-extension">APK</span></a></div>'],
+      ['Шапка · вкладка раздела', '<div id="top-navi"><a data-measure class="top-navi-section-link" href="#tracks">Радио</a></div>'],
+      ['Эфирная сетка · название программы', '<div id="air-title-section"><div data-measure id="air-title">Ночной эфир</div></div>'],
+      ['Эфирная сетка · время трека', '<span data-measure class="air-time">22:15</span>'],
+      ['Эфирная сетка · исполнитель', '<span data-measure class="air-band">Маяк</span>'],
+      ['Эфирная сетка · трек', '<span data-measure class="air-song-title">Последняя электричка</span>'],
+    ]],
+    ['feed', 'Заголовки, описания и подписи ленты', [
+      ['Страница · заголовок', '<h1 data-measure class="feed-title feed-text-heading">Лента</h1>'],
+      ['Страница · описание', '<p data-measure class="feed-summary feed-text-subheading">Публикаций пока нет</p>'],
+      ['Карточка · тег', '<div class="feed-post-footer"><div class="feed-post-tags feed-text-note"><a data-measure class="feed-post-tag feed-metadata-link">#советвейв</a></div></div>'],
+      ['Публикация · город', '<footer class="feed-detail-footer"><div class="feed-detail-meta feed-text-note"><a data-measure class="feed-detail-meta-item feed-metadata-link">Ленинград</a></div></footer>'],
+      ['Публикация · тег', '<footer class="feed-detail-footer"><div class="feed-detail-tags feed-text-note"><a data-measure class="feed-detail-tag feed-post-tag feed-metadata-link">#советвейв</a></div></footer>'],
+      ['Публикация · внешняя ссылка', '<footer class="feed-detail-footer"><a data-measure class="feed-detail-link feed-detail-link-text">Сайт артиста</a></footer>'],
+      ['Публикация · нет треков', '<p data-measure class="feed-detail-empty-tracks feed-text-subheading">Нет треков</p>'],
+      ['Мини-плеер · сообщение об ошибке', '<div data-measure id="feed-player-error">Не удалось загрузить трек</div>'],
+    ]],
+    ['ui', 'Элементы управления', [
+      ['Поиск · поле ввода', '<div class="feed-search-field"><input data-measure class="feed-search-input" placeholder="Найти" aria-label="Найти"></div>'],
+      ['Поиск · выбор области', '<button data-measure class="feed-search-scope-button">Везде</button>'],
+      ['Поиск · пункт списка', '<button data-measure class="feed-search-scope-option">Исполнитель</button>'],
+      ['Лента · действие', '<a data-measure class="feed-action" href="#feed">К ленте</a>'],
+      ['Лента · текущая страница', '<span data-measure class="feed-page-link feed-page-link-current">1</span>'],
+      ['Публикация · следующая запись', '<a data-measure class="feed-detail-navigation-link feed-text-note" href="#feed">→</a>'],
+      ['Эфир · воспроизведение', '<div data-measure data-box id="player-switch" class="player-switch-stalled"></div>'],
+      ['Мини-плеер · воспроизведение', '<div id="feed-player-controls"><span></span><button data-measure data-box class="feed-player-button feed-player-toggle" aria-label="Воспроизведение"><img class="feed-player-icon" src="/assets/sprites/play.svg" alt=""></button></div>'],
+      ['Громкость · ползунок', '<input data-measure data-box type="range" aria-label="Громкость">'],
+    ]],
+  ];
+
+  // Production recipes. Titles scale gently; reading text stays stable.
+  const scale = {
+    display: 'Эфирная строка', title: 'Заголовок', item: 'Название в списке',
+    body: 'Основной текст', action: 'Действие', caption: 'Подпись',
+  };
+  const examples = {
+    display: ['Маяк\nПоследняя электричка', 'Исполнитель и название трека — две строки одного стиля. Имя артиста со ссылкой подчёркнуто и подсвечивается при наведении. Город под кнопкой — вторичная эфирная строка: Stereonic-M, 1.833333rem, непрозрачность 80%.'],
+    title: ['Лента', 'Заголовок меню, страницы ленты или открытой публикации.'],
+    item: ['Сигнал издалека', 'Название в повторяющейся строке: карточка ленты, треклист, программа эфира, мини-плеер.'],
+    body: ['Современная музыка, вдохновлённая мечтами из прошлого.', 'Описания, сообщения о пустой ленте и текст в поле поиска.'],
+    action: ['Открыть ленту', 'Пункты меню, вкладки, ссылки и команды. Название трека остаётся названием, даже когда на него можно нажать.'],
+    caption: ['Ленинград · 22:15', 'Город в ленте, время, тег, формат файла, второстепенное имя артиста и служебная подпись.'],
+  };
+  const recipes = getComputedStyle(document.documentElement);
+  for (const [token, name] of Object.entries(scale)) {
+    const recipe = recipes.getPropertyValue(`--ui-${token}`).trim();
+    const [example, usage] = examples[token];
+    const card = document.createElement('article');
+    card.className = 'row';
+    card.innerHTML = '<h3 class="role"></h3><div class="sample proposal"></div><small class="spec"></small><div class="guide"></div>';
+    card.querySelector('.role').textContent = name;
+    const preview = card.querySelector('.proposal');
+    preview.dataset.token = token;
+    preview.style.setProperty('--recipe', recipe.replaceAll('rem', 'em'));
+    const sample = document.createElement(token === 'action' ? 'a' : 'span');
+    if (token === 'action') sample.href = '#feed';
+    sample.textContent = example;
+    if (example.includes('\n')) sample.setAttribute('data-lines', '');
+    preview.append(sample);
+    card.querySelector('.spec').textContent = recipe;
+    card.querySelector('.guide').textContent = usage;
+    document.querySelector('#scale').append(card);
+  }
+  const samples = [];
+  for (const [id, name, entries] of groups) {
+    const section = document.createElement('section');
+    section.id = id;
+    section.innerHTML = '<h2 class="guide"></h2>';
+    section.firstChild.textContent = name;
+    for (const [role, markup] of entries) {
+      const row = document.createElement('article');
+      row.className = 'row';
+      row.innerHTML = '<h3 class="role"></h3><div class="sample"></div><small class="spec"></small>';
+      row.querySelector('h3').textContent = role;
+      row.querySelector('.sample').innerHTML = markup;
+      samples.push([row.querySelector('[data-measure]'), row.querySelector('.spec')]);
+      section.append(row);
+    }
+    document.querySelector('#inventory').append(section);
+  }
+  function measure() {
+    for (const [sample, spec] of samples) {
+      const css = getComputedStyle(sample);
+      const rect = sample.getBoundingClientRect();
+      const px = value => `${Number(parseFloat(value).toFixed(1))} px`;
+      spec.textContent = !rect.width && !rect.height ? 'Скрыт при этой ширине окна' :
+        sample.hasAttribute('data-box') ? `${Math.round(rect.width)} × ${Math.round(rect.height)} px` :
+        `${css.fontFamily.split(',')[0].replace(/["']/g, '')} · ${px(css.fontSize)} / ${css.lineHeight === 'normal' ? 'авто' : px(css.lineHeight)}`;
+    }
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  document.fonts.ready.then(measure);
+</script>
+</body>
+</html>
