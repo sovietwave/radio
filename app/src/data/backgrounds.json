@@ -126,6 +126,7 @@
         {
             "path": "/assets/sprites/bg/evening4.jpg",
             "tags": [
+                "evening",
                 "full"
             ],
             "mobilePath": "/assets/sprites/bg/mobile/evening4.jpg"
@@ -154,6 +155,7 @@
         {
             "path": "/assets/sprites/bg/evening8.jpg",
             "tags": [
+                "evening",
                 "full"
             ],
             "mobilePath": "/assets/sprites/bg/mobile/evening8.jpg"
@@ -175,35 +177,32 @@
         {
             "path": "/assets/sprites/bg/v1/evening0.jpg",
             "tags": [
-                "evening",
-                "v1",
-                "full"
+                "full",
+                "v1"
             ],
             "mobilePath": null
         },
         {
             "path": "/assets/sprites/bg/v1/evening1.jpg",
             "tags": [
-                "evening",
-                "v1",
-                "full"
+                "full",
+                "v1"
             ],
             "mobilePath": null
         },
         {
             "path": "/assets/sprites/bg/v1/evening2.jpg",
             "tags": [
-                "evening",
-                "v1",
-                "full"
+                "full",
+                "v1"
             ],
             "mobilePath": null
         },
         {
             "path": "/assets/sprites/bg/v1/evening3.jpg",
             "tags": [
-                "full",
-                "v1"
+                "v1",
+                "full"
             ],
             "mobilePath": null
         },
@@ -225,6 +224,7 @@
         {
             "path": "/assets/sprites/bg/midnight3.jpg",
             "tags": [
+                "midnight",
                 "full"
             ],
             "mobilePath": "/assets/sprites/bg/mobile/midnight3.jpg"
@@ -253,16 +253,14 @@
         {
             "path": "/assets/sprites/bg/v1/night0.jpg",
             "tags": [
-                "night",
-                "v1",
-                "full"
+                "full",
+                "v1"
             ],
             "mobilePath": null
         },
         {
             "path": "/assets/sprites/bg/v1/night1.jpg",
             "tags": [
-                "night",
                 "v1",
                 "full"
             ],
@@ -279,9 +277,8 @@
         {
             "path": "/assets/sprites/bg/v1/night3.jpg",
             "tags": [
-                "night",
-                "v1",
-                "full"
+                "full",
+                "v1"
             ],
             "mobilePath": null
         },
@@ -330,7 +327,6 @@
         {
             "path": "/assets/sprites/bg/night7.jpg",
             "tags": [
-                "midnight",
                 "full"
             ],
             "mobilePath": "/assets/sprites/bg/mobile/night7.jpg"
@@ -356,7 +352,9 @@
         },
         {
             "path": "/assets/sprites/bg/evening14.jpg",
-            "tags": [],
+            "tags": [
+                "day"
+            ],
             "mobilePath": "/assets/sprites/bg/mobile/evening14.jpg"
         },
         {
@@ -368,7 +366,9 @@
         },
         {
             "path": "/assets/sprites/bg/night11.jpg",
-            "tags": [],
+            "tags": [
+                "midnight"
+            ],
             "mobilePath": "/assets/sprites/bg/mobile/night11.jpg"
         },
         {
@@ -379,6 +379,7 @@
         {
             "path": "/assets/sprites/bg/event_120425/1.jpg",
             "tags": [
+                "night",
                 "event"
             ],
             "mobilePath": "/assets/sprites/bg/event_120425/mobile/1.jpg"
@@ -435,6 +436,7 @@
         {
             "path": "/assets/sprites/bg/event_120425/9.jpg",
             "tags": [
+                "night",
                 "event"
             ],
             "mobilePath": "/assets/sprites/bg/event_120425/mobile/9.jpg"
@@ -442,6 +444,7 @@
         {
             "path": "/assets/sprites/bg/event_120425/10.jpg",
             "tags": [
+                "night",
                 "event"
             ],
             "mobilePath": "/assets/sprites/bg/event_120425/mobile/10.jpg"
@@ -453,9 +456,7 @@
         },
         {
             "path": "/assets/sprites/bg/day12.jpg",
-            "tags": [
-                "day"
-            ],
+            "tags": [],
             "mobilePath": "/assets/sprites/bg/mobile/day12.jpg"
         },
         {
@@ -465,16 +466,12 @@
         },
         {
             "path": "/assets/sprites/bg/day14.jpg",
-            "tags": [
-                "day"
-            ],
+            "tags": [],
             "mobilePath": "/assets/sprites/bg/mobile/day14.jpg"
         },
         {
             "path": "/assets/sprites/bg/day15.jpg",
-            "tags": [
-                "day"
-            ],
+            "tags": [],
             "mobilePath": "/assets/sprites/bg/mobile/day15.jpg"
         },
         {
@@ -486,12 +483,16 @@
         },
         {
             "path": "/assets/sprites/bg/day17.jpg",
-            "tags": [],
+            "tags": [
+                "day"
+            ],
             "mobilePath": "/assets/sprites/bg/mobile/day17.jpg"
         },
         {
             "path": "/assets/sprites/bg/day18.jpg",
-            "tags": [],
+            "tags": [
+                "day"
+            ],
             "mobilePath": "/assets/sprites/bg/mobile/day18.jpg"
         },
         {
@@ -622,7 +623,6 @@
         {
             "path": "/assets/sprites/bg/midnight7.jpg",
             "tags": [
-                "midnight",
                 "full"
             ],
             "mobilePath": "/assets/sprites/bg/mobile/midnight7.jpg"
@@ -684,7 +684,9 @@
         },
         {
             "path": "/assets/sprites/bg/new/out/evening22.jpg",
-            "tags": [],
+            "tags": [
+                "evening"
+            ],
             "mobilePath": null
         },
         {
