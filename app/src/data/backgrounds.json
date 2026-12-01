@@ -683,13 +683,6 @@
             "mobilePath": null
         },
         {
-            "path": "/assets/sprites/bg/new/out/evening22.jpg",
-            "tags": [
-                "evening"
-            ],
-            "mobilePath": null
-        },
-        {
             "path": "/assets/sprites/bg/day20.jpg",
             "tags": [
                 "full"
@@ -702,6 +695,13 @@
                 "full"
             ],
             "mobilePath": "/assets/sprites/bg/mobile/day19.jpg"
+        },
+        {
+            "path": "/assets/sprites/bg/evening15.jpg",
+            "tags": [
+                "evening"
+            ],
+            "mobilePath": "/assets/sprites/bg/mobile/evening15.jpg"
         }
     ]
 }
