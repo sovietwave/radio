@@ -50,13 +50,21 @@ const modes = {
      },
 
      event: {
+          title: 'Новогодний эфир',
+          subtitle: '#sovietwave',
+          start: '30 декабря',
+          finish: '2 января',
+          times: '30 дек — 12 янв',
+     },
+	 
+     event1_space: {
           title: 'День Космонавтики',
           subtitle: '#sovietwave',
           start: '12 апреля',
           finish: '12 апреля',
           times: '12 апреля',
      },
-
+	 
      event2_ssw: {
           title: 'Советская советская волна',
           subtitle: '#psychedelic #retro',
@@ -72,6 +80,8 @@ const modes = {
           finish: '2 декабря',
           times: '1—2 декабря',
      },
+	 
+
 }
 
 let naviIsEnabled = true
@@ -205,7 +215,7 @@ export const init = () => {
           }
           OVERRIDE_BG = value
      }
-     //OVERRIDE_MODE = 'event';
+     OVERRIDE_MODE = 'event';
 
      if (OVERRIDE_MODE == 'stream') {
           console.log('streamOverride')
