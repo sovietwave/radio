@@ -54,7 +54,7 @@ const modes = {
           subtitle: '#sovietwave',
           start: '30 декабря',
           finish: '2 января',
-          times: '30 дек — 12 янв',
+          times: '30 декабря — 2 января',
      },
 	 
      event1_space: {
